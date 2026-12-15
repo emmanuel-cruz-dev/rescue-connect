@@ -10,11 +10,23 @@ class NotificationController {
           .status(401)
           .json({ status: "error", message: "No autenticado" });
       }
-      const notifications = await notificationModel.getByUser(req.user.userId);
+
+      const page = req.query.page ? Number(req.query.page) : 1;
+      const limit = req.query.limit ? Number(req.query.limit) : 50;
+      const result = await notificationModel.getByUser(req.user.userId, {
+        page,
+        limit,
+      });
+
       res.status(200).json({
         status: "success",
-        data: { notifications },
-        count: notifications.length,
+        data: {
+          notifications: result.notifications,
+          currentPage: result.currentPage,
+          totalPages: result.totalPages,
+          totalItems: result.totalItems,
+        },
+        count: result.notifications.length,
       });
     } catch (err) {
       next(err);
@@ -28,7 +40,9 @@ class NotificationController {
           .status(401)
           .json({ status: "error", message: "No autenticado" });
       }
+
       const count = await notificationModel.getUnreadCount(req.user.userId);
+
       res.status(200).json({ status: "success", data: { count } });
     } catch (err) {
       next(err);
@@ -42,16 +56,19 @@ class NotificationController {
           .status(401)
           .json({ status: "error", message: "No autenticado" });
       }
+
       const { id } = req.params;
       const notification = await notificationModel.markAsRead(
         id,
         req.user.userId
       );
+
       if (!notification) {
         return res
           .status(404)
           .json({ status: "error", message: "Notificación no encontrada" });
       }
+
       res.status(200).json({ status: "success", data: { notification } });
     } catch (err) {
       next(err);
@@ -65,7 +82,9 @@ class NotificationController {
           .status(401)
           .json({ status: "error", message: "No autenticado" });
       }
+
       await notificationModel.markAllAsRead(req.user.userId);
+
       res.status(200).json({
         status: "success",
         message: "Todas las notificaciones marcadas como leídas",
@@ -82,13 +101,16 @@ class NotificationController {
           .status(401)
           .json({ status: "error", message: "No autenticado" });
       }
+
       const { id } = req.params;
       const notification = await notificationModel.delete(id, req.user.userId);
+
       if (!notification) {
         return res
           .status(404)
           .json({ status: "error", message: "Notificación no encontrada" });
       }
+
       res.status(200).json({
         status: "success",
         message: "Notificación eliminada",
