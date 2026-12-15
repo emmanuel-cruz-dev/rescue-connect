@@ -1,0 +1,142 @@
+<div class="relative">
+  <button
+    type="button"
+    (click)="toggle()"
+    pTooltip="Notificaciones"
+    tooltipPosition="bottom"
+    class="relative flex items-center justify-center p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer border-none bg-transparent"
+    aria-label="Abrir notificaciones"
+    [attr.aria-expanded]="isOpen()"
+  >
+    <i class="pi pi-bell text-surface-700 dark:text-surface-200 text-xl"></i>
+    @if (unreadCount() > 0) {
+      <span
+        class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 rounded-full bg-pink-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm"
+      >
+        {{ unreadCount() > 9 ? '9+' : unreadCount() }}
+      </span>
+    }
+  </button>
+
+  @if (isOpen()) {
+    <article
+      class="absolute mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-md shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-slate-100 dark:border-slate-700/50 py-1 z-50 animate-fadein animate-duration-150"
+      [class.right-0]="align() === 'right'"
+      [class.origin-top-right]="align() === 'right'"
+      [class.left-0]="align() === 'left'"
+      [class.origin-top-left]="align() === 'left'"
+    >
+      <div
+        class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800"
+      >
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Notificaciones</h3>
+          @if (unreadCount() > 0) {
+            <span
+              class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300"
+            >
+              {{ unreadCount() }}
+            </span>
+          }
+        </div>
+        @if (unreadCount() > 0) {
+          <button
+            type="button"
+            (click)="markAllAsRead($event)"
+            class="text-xs font-medium text-pink-600 hover:text-pink-700 dark:text-pink-400 bg-transparent border-none cursor-pointer"
+          >
+            Marcar leídas
+          </button>
+        }
+      </div>
+
+      <div class="max-h-96 overflow-y-auto">
+        @if (loading() && notifications().length === 0) {
+          <div class="py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
+            <i class="pi pi-spin pi-spinner text-xl text-pink-500"></i>
+            <p class="text-xs">Cargando notificaciones...</p>
+          </div>
+        } @else if (notifications().length === 0) {
+          <div class="py-8 text-center text-slate-500 dark:text-slate-400">
+            <i class="pi pi-bell-slash text-2xl mb-2 opacity-50"></i>
+            <p class="text-sm">No tienes notificaciones</p>
+          </div>
+        } @else {
+          <ul class="list-none p-0 m-0">
+            @for (notif of notifications(); track notif._id) {
+              <li
+                (click)="onNotificationClick(notif)"
+                class="px-4 py-3 border-b border-slate-50 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors relative group cursor-pointer"
+                [class.bg-pink-50/40]="!notif.read"
+                [class.dark:bg-slate-800/40]="!notif.read"
+              >
+                <div class="flex items-start gap-3">
+                  <div class="mt-0.5 shrink-0">
+                    <i [class]="getNotificationIcon(notif.type) + ' text-base'"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5 mb-0.5">
+                      @if (!notif.read) {
+                        <span class="w-2 h-2 rounded-full bg-pink-500 shrink-0"></span>
+                      }
+                      <p
+                        class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-tight truncate"
+                      >
+                        {{ notif.title }}
+                      </p>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mb-1.5 leading-relaxed">
+                      {{ notif.message }}
+                    </p>
+                    <span class="text-[10px] text-slate-400">
+                      {{ notif.createdAt | date : 'short' }}
+                    </span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center justify-start sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0"
+                  >
+                    <button
+                      type="button"
+                      (click)="deleteNotification($event, notif._id)"
+                      class="p-1 rounded-full text-slate-400 hover:text-red-500 hover:bg-slate-100 dark:hover:bg-slate-800 bg-transparent border-none cursor-pointer"
+                      pTooltip="Eliminar"
+                      tooltipPosition="left"
+                      aria-label="Eliminar notificación"
+                    >
+                      <i class="pi pi-times text-xs"></i>
+                    </button>
+                    @if (!notif.read) {
+                      <button
+                        type="button"
+                        (click)="markAsRead($event, notif._id)"
+                        class="p-1 rounded-full text-slate-400 hover:text-pink-500 hover:bg-slate-100 dark:hover:bg-slate-800 bg-transparent border-none cursor-pointer mt-1"
+                        pTooltip="Marcar leída"
+                        tooltipPosition="left"
+                        aria-label="Marcar como leída"
+                      >
+                        <i class="pi pi-check text-xs"></i>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (hasMore()) {
+            <div class="p-2 text-center border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                (click)="loadMore($event)"
+                [disabled]="loading()"
+                class="text-xs font-medium text-pink-600 hover:text-pink-700 dark:text-pink-400 bg-transparent border-none cursor-pointer py-1 px-3"
+              >
+                {{ loading() ? 'Cargando...' : 'Cargar más' }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </article>
+  }
+</div>
