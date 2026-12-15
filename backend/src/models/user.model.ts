@@ -1,6 +1,11 @@
 import { Types } from "mongoose";
 
-import { userModel, adoptionRequestModel, petModel } from "../schemas";
+import {
+  userModel,
+  adoptionRequestModel,
+  petModel,
+  notificationModel,
+} from "../schemas";
 import authModel from "./auth.model";
 import {
   IUser,
@@ -127,6 +132,8 @@ class UsersModel {
     );
 
     await petModel.updateMany({ adoptedBy: id }, { $set: { adoptedBy: null } });
+
+    await notificationModel.deleteMany({ userId: id });
 
     const user = await userModel
       .findByIdAndDelete({ _id: id })
