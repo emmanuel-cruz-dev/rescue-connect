@@ -4,7 +4,21 @@ import crypto from "crypto";
 import emailService from "../services/email.service";
 import { authModel, userModel } from "../models";
 import { JWTUtils } from "../utils/jwt.utils";
-import { IAuthResponse, IUserResponse } from "../types";
+import { IAuthResponse, IUserDocument, IUserResponse } from "../types";
+
+const toUserResponse = (user: IUserDocument): IUserResponse => ({
+  _id: user._id.toString(),
+  email: user.email,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  phone: user.phone,
+  address: user.address,
+  role: user.role,
+  isActive: user.isActive,
+  emailNotifications: user.emailNotifications ?? true,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
 
 class AuthController {
   async register(req: Request, res: Response, next: NextFunction) {
@@ -26,21 +40,8 @@ class AuthController {
         role: user.role,
       });
 
-      const userResponse: IUserResponse = {
-        _id: user._id.toString(),
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        address: user.address,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      };
-
       const response: IAuthResponse = {
-        user: userResponse,
+        user: toUserResponse(user),
         tokens: {
           accessToken: token,
         },
@@ -68,21 +69,8 @@ class AuthController {
         role: user.role,
       });
 
-      const userResponse: IUserResponse = {
-        _id: user._id.toString(),
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        address: user.address,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      };
-
       const response: IAuthResponse = {
-        user: userResponse,
+        user: toUserResponse(user),
         tokens: {
           accessToken: token,
         },
@@ -109,22 +97,9 @@ class AuthController {
 
       const user = await authModel.findById(req.user.userId);
 
-      const userResponse: IUserResponse = {
-        _id: user._id.toString(),
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        address: user.address,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      };
-
       res.status(200).json({
         status: "success",
-        data: { user: userResponse },
+        data: { user: toUserResponse(user) },
       });
     } catch (error) {
       next(error);
@@ -140,33 +115,25 @@ class AuthController {
         });
       }
 
-      const { firstName, lastName, email, phone, address } = req.body;
+      const { firstName, lastName, email, phone, address, emailNotifications } =
+        req.body;
 
-      const user = await authModel.updateUser(req.user.userId, {
-        firstName,
-        lastName,
-        email,
-        phone,
-        address,
-      });
+      const updateData: Record<string, unknown> = {};
+      if (firstName !== undefined) updateData.firstName = firstName;
+      if (lastName !== undefined) updateData.lastName = lastName;
+      if (email !== undefined) updateData.email = email;
+      if (phone !== undefined) updateData.phone = phone;
+      if (address !== undefined) updateData.address = address;
+      if (typeof emailNotifications === "boolean") {
+        updateData.emailNotifications = emailNotifications;
+      }
 
-      const userResponse: IUserResponse = {
-        _id: user._id.toString(),
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        address: user.address,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      };
+      const user = await authModel.updateUser(req.user.userId, updateData);
 
       res.status(200).json({
         status: "success",
         message: "Perfil actualizado exitosamente",
-        data: { user: userResponse },
+        data: { user: toUserResponse(user) },
       });
     } catch (error) {
       next(error);
