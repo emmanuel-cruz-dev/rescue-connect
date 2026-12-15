@@ -82,14 +82,17 @@ class AdoptionModel {
     message?: string
   ) {
     const pet = await petModel.findById(petId);
+
     if (!pet) {
       throw new Error("Pet not found");
     }
+
     if (pet.adopted) {
       throw new Error("Pet already adopted");
     }
 
     const user = await userModel.findById(userId);
+
     if (!user) {
       throw new Error("User not found");
     }
@@ -113,10 +116,30 @@ class AdoptionModel {
       status: "pending",
     });
 
-    return await request.populate([
+    const populated = await request.populate([
       { path: "petId", select: "name type breed images" },
       { path: "userId", select: "name email" },
     ]);
+
+    userModel
+      .find({ role: "admin", isActive: true })
+      .select("_id")
+      .lean()
+      .then((admins) =>
+        Promise.all(
+          admins.map((admin) =>
+            notificationService.notify({
+              userId: admin._id.toString(),
+              type: "adoption_created",
+              petName: pet.name,
+              requestId: request._id.toString(),
+            })
+          )
+        )
+      )
+      .catch((err) => console.error("Notification error:", err));
+
+    return populated;
   }
 
   async getUserRequests(
@@ -124,6 +147,7 @@ class AdoptionModel {
     status?: AdoptionStatus
   ) {
     const filter: any = { userId };
+
     if (status) {
       filter.status = status;
     }
@@ -176,9 +200,11 @@ class AdoptionModel {
     }
 
     const pet = await petModel.findById(request.petId);
+
     if (!pet) {
       throw new Error("Pet not found");
     }
+
     if (pet.adopted) {
       throw new Error("Pet has already been adopted");
     }
@@ -191,10 +217,20 @@ class AdoptionModel {
     request.status = "approved";
     request.reviewedBy = new Types.ObjectId(adminId);
     request.reviewedAt = new Date();
+
     if (adminNotes) {
       request.adminNotes = adminNotes;
     }
     await request.save();
+
+    const otherPendingRequests = await adoptionRequestModel
+      .find({
+        petId: request.petId,
+        status: "pending",
+        _id: { $ne: requestId },
+      })
+      .select("_id userId")
+      .lean();
 
     await adoptionRequestModel.updateMany(
       { petId: request.petId, status: "pending", _id: { $ne: requestId } },
@@ -212,15 +248,29 @@ class AdoptionModel {
       { path: "reviewedBy", select: "name email" },
     ]);
 
+    const petName = (populated.petId as any)?.name ?? "la mascota";
+
     notificationService
       .notify({
         userId: request.userId.toString(),
         type: "adoption_approved",
-        petName: (populated.petId as any)?.name ?? "la mascota",
+        petName,
         requestId: requestId.toString(),
         adminNotes,
       })
       .catch((err) => console.error("Notification error:", err));
+
+    for (const other of otherPendingRequests) {
+      notificationService
+        .notify({
+          userId: other.userId.toString(),
+          type: "adoption_rejected",
+          petName,
+          requestId: other._id.toString(),
+          adminNotes: "La mascota fue adoptada por otro usuario",
+        })
+        .catch((err) => console.error("Notification error:", err));
+    }
 
     return populated;
   }
@@ -352,6 +402,7 @@ class AdoptionModel {
 
     const formattedStats = Array.from({ length: 12 }, (_, i) => {
       const monthStats = stats.find((s) => s.month === i + 1);
+
       return {
         month: i + 1,
         total: monthStats?.total || 0,
