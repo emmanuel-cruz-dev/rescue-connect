@@ -3,6 +3,7 @@ export * from './cta-banner/cta-banner';
 export * from './footer/footer';
 export * from './info-cards-section/info-cards-section';
 export * from './navbar/navbar';
+export * from './notification-bell/notification-bell';
 export * from './pet-card-skeleton/pet-card-skeleton';
 export * from './pet-gallery/pet-gallery';
 export * from './scroll-to-top/scroll-to-top';
