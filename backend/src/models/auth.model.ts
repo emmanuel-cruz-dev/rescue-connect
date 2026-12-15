@@ -1,4 +1,9 @@
-import { userModel, petModel, adoptionRequestModel } from "../schemas";
+import {
+  userModel,
+  petModel,
+  adoptionRequestModel,
+  notificationModel,
+} from "../schemas";
 import { IUser, IUserDocument } from "../types";
 
 class AuthModel {
@@ -147,6 +152,8 @@ class AuthModel {
       { adoptedBy: userId },
       { $set: { adoptedBy: null } }
     );
+
+    await notificationModel.deleteMany({ userId });
 
     const user = await userModel.findByIdAndDelete(userId);
     if (!user) {
