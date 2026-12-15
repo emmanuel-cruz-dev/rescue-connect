@@ -10,16 +10,36 @@ class NotificationModel {
 
   async getByUser(
     userId: string | Types.ObjectId,
-    onlyUnread = false
-  ): Promise<INotificationDocument[]> {
-    const filter: any = { userId };
-    if (onlyUnread) filter.read = false;
+    options: { page?: number; limit?: number; onlyUnread?: boolean } = {}
+  ): Promise<{
+    notifications: INotificationDocument[];
+    totalItems: number;
+    currentPage: number;
+    totalPages: number;
+  }> {
+    const page = Math.max(1, Number(options.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(options.limit) || 50));
+    const skip = (page - 1) * limit;
 
-    return notificationModel
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean() as unknown as INotificationDocument[];
+    const filter: any = { userId };
+    if (options.onlyUnread) filter.read = false;
+
+    const [notifications, totalItems] = await Promise.all([
+      notificationModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean() as unknown as Promise<INotificationDocument[]>,
+      notificationModel.countDocuments(filter),
+    ]);
+
+    return {
+      notifications,
+      totalItems,
+      currentPage: page,
+      totalPages: Math.ceil(totalItems / limit) || 1,
+    };
   }
 
   async markAsRead(
