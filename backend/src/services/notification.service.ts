@@ -43,11 +43,13 @@ class NotificationService {
 
     socketService.emitToUser(userId, "new_notification", {
       _id: (notification as any)._id,
+      userId,
       type,
       title,
       message,
       read: false,
       createdAt: (notification as any).createdAt,
+      updatedAt: (notification as any).updatedAt,
       metadata: { requestId, petName },
     });
 
