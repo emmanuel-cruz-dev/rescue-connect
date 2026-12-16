@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ShieldCheckIcon, ClockIcon, UsersIcon } from 'lucide-angular';
 
-import { InfoCardsSection, InfoCard, InfoCardsSectionConfig } from '../../../../shared';
+import { InfoCardsSection, InfoCard, InfoCardsSectionConfig } from '@shared';
 
 @Component({
   selector: 'app-purpose-values',
