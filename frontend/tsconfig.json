@@ -16,7 +16,9 @@
     "module": "preserve",
     "baseUrl": ".",
     "paths": {
-      "@shared": ["src/app/shared/index.ts"]
+      "@core/*": ["src/app/core/*/index.ts"],
+      "@environments": ["src/environments/index.ts"],
+      "@shared": ["src/app/shared/index.ts"],
     }
   },
   "angularCompilerOptions": {
