@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { LucideAngularModule, QuoteIcon } from 'lucide-angular';
 
-import { SectionHeader, PRIMENG_IMPORTS } from '../../../../shared';
+import { SectionHeader, PRIMENG_IMPORTS } from '@shared';
 
 interface Testimonial {
   name: string;

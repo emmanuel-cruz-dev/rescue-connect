@@ -3,8 +3,8 @@ import { RouterModule } from '@angular/router';
 
 import { PetService } from '../../../pets/services/pet.service';
 import { PetCard } from '../../../pets/components/pet-card/pet-card';
-import { SectionHeader, PetCardSkeleton, PRIMENG_IMPORTS } from '../../../../shared';
-import { IPet } from '../../../../core/models';
+import { SectionHeader, PetCardSkeleton, PRIMENG_IMPORTS } from '@shared';
+import { IPet } from '@core/models';
 
 interface ResponsiveOptions {
   breakpoint: string;

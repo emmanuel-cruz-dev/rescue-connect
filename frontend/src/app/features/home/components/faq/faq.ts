@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 
-import { SectionHeader, PetGallery, GalleryImage, PRIMENG_IMPORTS } from '../../../../shared';
+import { SectionHeader, PetGallery, GalleryImage, PRIMENG_IMPORTS } from '@shared';
 
 interface FaqItem {
   value: string;
