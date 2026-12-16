@@ -1,14 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 
 import { AuthService, ThemeService } from '../../../core/services';
 import { NavButton } from './nav-button/nav-button';
+import { NotificationBell } from '../notification-bell/notification-bell';
 import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, NavButton, PRIMENG_IMPORTS],
+  imports: [RouterLink, RouterLinkActive, NavButton, NotificationBell, PRIMENG_IMPORTS],
   templateUrl: './navbar.html',
 })
 export class Navbar implements OnInit {
@@ -16,8 +17,34 @@ export class Navbar implements OnInit {
   themeService = inject(ThemeService);
 
   items: MenuItem[] = [];
-  userMenuItems: MenuItem[] = [];
   isMenuOpen = false;
+
+  userMenuItems = computed<MenuItem[]>(() => {
+    const isAdmin = this.authService.currentUser()?.role === 'admin';
+
+    return [
+      {
+        label: 'Dashboard',
+        icon: 'pi pi-objects-column',
+        routerLink: '/admin/dashboard',
+        visible: isAdmin,
+      },
+      {
+        label: 'Mi perfil',
+        icon: 'pi pi-user',
+        routerLink: '/profile',
+        visible: !isAdmin,
+      },
+      {
+        separator: true,
+      },
+      {
+        label: 'Salir',
+        icon: 'pi pi-sign-out',
+        command: () => this.logout(),
+      },
+    ];
+  });
 
   get userInitials(): string {
     const user = this.authService.getCurrentUser();
@@ -45,33 +72,14 @@ export class Navbar implements OnInit {
         routerLink: '/how-it-works',
       },
     ];
-
-    this.userMenuItems = [
-      {
-        label: 'Dashboard',
-        icon: 'pi pi-objects-column',
-        routerLink: '/admin/dashboard',
-        visible: this.authService.isAdmin(),
-      },
-      {
-        label: 'Mi perfil',
-        icon: 'pi pi-user',
-        routerLink: '/profile',
-        visible: !this.authService.isAdmin(),
-      },
-      {
-        separator: true,
-      },
-      {
-        label: 'Salir',
-        icon: 'pi pi-sign-out',
-        command: () => this.logout(),
-      },
-    ];
   }
 
   toggleTheme() {
     this.themeService.toggleTheme();
+  }
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
   }
 
   logout() {
