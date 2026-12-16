@@ -3,8 +3,8 @@ import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 
-import { AuthService } from '../../../../core/services';
-import { PRIMENG_IMPORTS } from '../../../../shared';
+import { AuthService } from '@core/services';
+import { PRIMENG_IMPORTS } from '@shared';
 
 @Component({
   selector: 'app-register',
