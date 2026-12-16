@@ -7,8 +7,8 @@ import { Table, TableLazyLoadEvent } from 'primeng/table';
 import { LucideAngularModule, FishIcon, BoneIcon } from 'lucide-angular';
 
 import { PetService } from '../../../pets/services/pet.service';
-import { PetAgePipe, PetTypeLabelPipe, PRIMENG_IMPORTS } from '../../../../shared';
-import { IPet, PetFilters, StatusSeverity } from '../../../../core/models';
+import { PetAgePipe, PetTypeLabelPipe, PRIMENG_IMPORTS } from '@shared';
+import { IPet, PetFilters, StatusSeverity } from '@core/models';
 
 @Component({
   selector: 'app-pets-management',

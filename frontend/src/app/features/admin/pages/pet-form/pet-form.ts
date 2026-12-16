@@ -5,8 +5,8 @@ import { MessageService } from 'primeng/api';
 import { FileUpload } from 'primeng/fileupload';
 
 import { PetService } from '../../../pets/services/pet.service';
-import { PRIMENG_IMPORTS } from '../../../../shared';
-import { IPetImage } from '../../../../core/models';
+import { PRIMENG_IMPORTS } from '@shared';
+import { IPetImage } from '@core/models';
 
 @Component({
   selector: 'app-pet-form',
