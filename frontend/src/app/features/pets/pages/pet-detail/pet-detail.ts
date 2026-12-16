@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, PawPrintIcon } from 'lucide-angular';
 
-import { AuthService, FavoritesService } from '../../../../core/services';
+import { AuthService, FavoritesService } from '@core/services';
 import { PetService } from '../../services/pet.service';
 import { AdoptionFlowService } from '../../../adoptions/services/adoption-flow.service';
 import {
@@ -12,7 +12,7 @@ import {
   PetSizeLabelPipe,
   PetTypeLabelPipe,
   PRIMENG_IMPORTS,
-} from '../../../../shared';
+} from '@shared';
 
 @Component({
   selector: 'app-pet-detail',

@@ -10,7 +10,7 @@ import {
 } from 'lucide-angular';
 
 import { AdoptionFlowService } from '../../../adoptions/services/adoption-flow.service';
-import { FavoritesService } from '../../../../core/services';
+import { FavoritesService } from '@core/services';
 import {
   PetAgePipe,
   PetSizeLabelPipe,
@@ -19,8 +19,8 @@ import {
   ClickStopPropagationDirective,
   PRIMENG_IMPORTS,
 } from '@shared';
-import { IPet } from '../../../../core/models';
-import { PetType } from '../../../../core/enums/pet-type.enum';
+import { IPet } from '@core/models';
+import { PetType } from '@core/enums';
 
 @Component({
   selector: 'app-pet-card',

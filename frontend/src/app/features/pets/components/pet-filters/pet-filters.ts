@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, FishIcon, BoneIcon } from 'lucide-angular';
 
 import { PRIMENG_IMPORTS } from '@shared';
-import { PetFilters as PetFiltersModel } from '../../../../core/models';
+import { PetFilters as PetFiltersModel } from '@core/models';
 
 @Component({
   selector: 'app-pet-filters',
