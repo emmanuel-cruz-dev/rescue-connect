@@ -13,7 +13,7 @@ import {
   NotificationsListData,
   UnreadCountResponse,
 } from '../models';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments';
 
 @Injectable({
   providedIn: 'root',
