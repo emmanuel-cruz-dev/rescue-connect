@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { MessageService, ConfirmationService } from 'primeng/api';
 
 import { AuthService } from '../../../../core/services';
-import { PRIMENG_IMPORTS } from '../../../../shared';
+import { PRIMENG_IMPORTS } from '@shared';
 import { UpdateProfileData } from '../../../../core/models';
 
 @Component({
@@ -34,6 +34,7 @@ export class MyProfile implements OnInit {
       lastName: [user?.lastName || '', [Validators.required, Validators.minLength(2)]],
       phone: [user?.phone || ''],
       address: [user?.address || ''],
+      emailNotifications: [user?.emailNotifications ?? true],
     });
     this.clearServerErrorsOnChange();
   }
