@@ -10,7 +10,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, PawPrintIcon } from 'lucide-angular';
 
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-adoption-dialog',

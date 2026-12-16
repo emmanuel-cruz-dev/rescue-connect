@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-section-header',

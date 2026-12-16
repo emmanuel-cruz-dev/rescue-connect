@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { LucideAngularModule, LucideIconData } from 'lucide-angular';
 
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 export interface InfoCard {
   icon: LucideIconData;

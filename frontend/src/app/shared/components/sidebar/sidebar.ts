@@ -1,9 +1,9 @@
 import { Component, inject, input, output } from '@angular/core';
 import { RouterModule, RouterLinkActive } from '@angular/router';
 
-import { AuthService, ThemeService } from '../../../core/services';
+import { AuthService, ThemeService } from '@core/services';
 import { NotificationBell } from '../notification-bell/notification-bell';
-import { PRIMENG_IMPORTS } from '@shared';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 interface NavItem {
   label: string;
@@ -20,8 +20,7 @@ export class Sidebar {
   private authService = inject(AuthService);
   closeSidebar = output<void>();
   showHeader = input<boolean>(true);
-
-  constructor(public themeService: ThemeService) {}
+  themeService = inject(ThemeService);
 
   currentUser = this.authService.currentUser;
 

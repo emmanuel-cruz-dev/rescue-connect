@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
 
-import { PRIMENG_IMPORTS } from '../../../shared/primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 export interface GalleryImage {
   itemImageSrc: string;

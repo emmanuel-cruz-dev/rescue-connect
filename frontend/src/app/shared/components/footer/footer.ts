@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 import { SocialLinksItem } from '../social-links-item/social-links-item';
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-footer',

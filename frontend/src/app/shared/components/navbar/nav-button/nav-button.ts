@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PRIMENG_IMPORTS } from '../../../primeng/primeng.imports';
+
+import { PRIMENG_IMPORTS } from '../../../primeng';
 
 @Component({
   selector: 'app-nav-button',

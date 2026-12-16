@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { LucideAngularModule, PawPrintIcon } from 'lucide-angular';
 
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-cta-banner',

@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { Component, ElementRef, HostListener, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { AuthService, NotificationService } from '../../../core/services';
-import { INotification, NotificationType } from '../../../core/models';
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { AuthService, NotificationService } from '@core/services';
+import { INotification, NotificationType } from '@core/models';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-notification-bell',
@@ -90,4 +90,3 @@ export class NotificationBell {
     return icons[type] ?? 'pi pi-bell text-slate-500';
   }
 }
-

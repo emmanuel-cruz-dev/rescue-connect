@@ -2,10 +2,10 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 
-import { AuthService, ThemeService } from '../../../core/services';
+import { AuthService, ThemeService } from '@core/services';
 import { NavButton } from './nav-button/nav-button';
 import { NotificationBell } from '../notification-bell/notification-bell';
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { PRIMENG_IMPORTS } from '../../primeng';
 
 @Component({
   selector: 'app-navbar',
