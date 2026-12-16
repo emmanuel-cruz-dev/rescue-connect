@@ -2,7 +2,8 @@ import { Component, inject, input, output } from '@angular/core';
 import { RouterModule, RouterLinkActive } from '@angular/router';
 
 import { AuthService, ThemeService } from '../../../core/services';
-import { PRIMENG_IMPORTS } from '../../primeng/primeng.imports';
+import { NotificationBell } from '../notification-bell/notification-bell';
+import { PRIMENG_IMPORTS } from '@shared';
 
 interface NavItem {
   label: string;
@@ -12,7 +13,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterModule, RouterLinkActive, PRIMENG_IMPORTS],
+  imports: [RouterModule, RouterLinkActive, NotificationBell, PRIMENG_IMPORTS],
   templateUrl: './sidebar.html',
 })
 export class Sidebar {
