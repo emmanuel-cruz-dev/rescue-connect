@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-import { CtaBanner } from '../../../../shared';
+import { CtaBanner } from '@shared';
 
 @Component({
   selector: 'app-requirements-cta',
