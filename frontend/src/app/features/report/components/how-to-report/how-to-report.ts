@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-import { PRIMENG_IMPORTS } from '../../../../shared';
+import { PRIMENG_IMPORTS } from '@shared';
 
 interface ReportStep {
   icon: string;
