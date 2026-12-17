@@ -3,19 +3,19 @@
 <div align="center">
 
 ![Status](https://img.shields.io/badge/Status-Production_Ready-green)
-![Node.js](https://img.shields.io/badge/Node.js-16+-brightgreen?logo=node.js)
+![Node.js](https://img.shields.io/badge/Node.js-18+-brightgreen?logo=node.js)
 ![Express](https://img.shields.io/badge/Express-5.x-black?logo=express)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?logo=typescript)
-![MongoDB](https://img.shields.io/badge/MongoDB-6.x-47A248?logo=mongodb&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)
+![MongoDB](https://img.shields.io/badge/MongoDB-7.x-47A248?logo=mongodb&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-010101?logo=socket.io)
 ![Swagger](https://img.shields.io/badge/API_Docs-Swagger-85EA2D?logo=swagger)
 
 </div>
 
-
-API REST desarrollada con Node.js, Express, TypeScript y MongoDB para la gestión de adopción de mascotas.
+API REST y servidor WebSocket desarrollados con Node.js, Express, TypeScript, MongoDB y Socket.IO para la gestión de adopción de mascotas.
 
 > **Nota**: Este es el backend de Rescue Connect. El proyecto completo es un monorepo que incluye tanto el [frontend](../frontend) como el backend. Para instrucciones generales del proyecto, consulta el [README principal](../README.md).
-> 
+
 ## 📋 Tabla de Contenidos
 
 - [Descripción General](#-descripción-general)
@@ -27,6 +27,7 @@ API REST desarrollada con Node.js, Express, TypeScript y MongoDB para la gestió
 - [Scripts Disponibles](#-scripts-disponibles)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [API Endpoints](#-api-endpoints)
+- [Notificaciones en Tiempo Real (Socket.IO)](#-notificaciones-en-tiempo-real-socketio)
 - [Modelos de Datos](#-modelos-de-datos)
 - [Middlewares](#-middlewares)
 - [Servicios](#-servicios)
@@ -34,17 +35,21 @@ API REST desarrollada con Node.js, Express, TypeScript y MongoDB para la gestió
 - [Manejo de Errores](#-manejo-de-errores)
 - [Documentación API](#-documentación-api)
 
+---
+
 ## 🎯 Descripción General
 
-Rescue Connect Backend es una API RESTful que permite gestionar el proceso de adopción de mascotas. Proporciona funcionalidades completas para:
+Rescue Connect Backend es una API RESTful con soporte WebSocket que permite gestionar integralmente el proceso de adopción de mascotas:
 
-- **Autenticación y autorización** de usuarios con JWT
-- **Gestión de mascotas** (CRUD completo)
-- **Sistema de adopción** de mascotas
-- **Gestión de imágenes** con Cloudinary
-- **Perfiles de usuario** con información de contacto
-- **Administración de usuarios** (CRUD completo para admins)
-- **Control de acceso basado en roles** (admin/user)
+- **Autenticación, recuperación de contraseña y autorización** con JWT
+- **Gestión de mascotas** (CRUD completo, filtros y paginación)
+- **Sistema de adopción** de mascotas con flujo completo de estados y métricas mensuales
+- **Notificaciones en tiempo real** con Socket.IO autenticado por JWT y persistencia en MongoDB
+- **Notificaciones por email** con plantillas MJML y Nodemailer (con preferencia configurable por usuario)
+- **Gestión de imágenes** con Cloudinary y Multer
+- **Administración de usuarios** y dashboard de estadísticas para administradores
+
+---
 
 ## 🛠 Tecnologías
 
@@ -52,133 +57,126 @@ Rescue Connect Backend es una API RESTful que permite gestionar el proceso de ad
 
 - **Node.js** - Entorno de ejecución
 - **Express 5.x** - Framework web
-- **TypeScript** - Tipado estático
+- **TypeScript 5.9** - Tipado estático
 - **MongoDB** - Base de datos NoSQL
-- **Mongoose** - ODM para MongoDB
+- **Mongoose 9.x** - ODM para MongoDB
+
+### Tiempo Real y Email
+
+- **Socket.IO 4.8** - Comunicación bidireccional en tiempo real
+- **Nodemailer 8.x** - Envío de correos electrónicos transaccionales
+- **MJML 4.x** - Plantillas de correo HTML responsivas
 
 ### Autenticación y Seguridad
 
 - **jsonwebtoken** - Generación y verificación de tokens JWT
 - **bcryptjs** - Hash de contraseñas
+- **cors** - Control de orígenes cruzados
 
-### Validación
+### Validación y Documentación
 
-- **Zod** - Validación de esquemas con TypeScript
+- **Zod 4.x** - Validación de esquemas con TypeScript
 - **@asteasolutions/zod-to-openapi** - Generación de documentación OpenAPI
+- **Swagger UI Express** - Interfaz de documentación interactiva
 
 ### Almacenamiento
 
 - **Cloudinary** - Almacenamiento y gestión de imágenes
-- **Multer** - Manejo de archivos multipart/form-data
-
-### Documentación
-
-- **Swagger UI Express** - Interfaz de documentación interactiva
+- **Multer** - Manejo de archivos `multipart/form-data`
 
 ### Desarrollo
 
 - **ts-node-dev** - Desarrollo con hot-reload
-- **TypeScript** - Compilador y tipos
+- **pnpm** - Gestor de paquetes
+
+---
 
 ## 🏗 Arquitectura
 
 El proyecto sigue una **arquitectura en capas** (Layered Architecture) con separación clara de responsabilidades:
 
-```
-┌─────────────────────────────────────┐
-│         Routes Layer                │  ← Definición de endpoints
-├─────────────────────────────────────┤
-│      Middlewares Layer              │  ← Validación, autenticación, autorización
-├─────────────────────────────────────┤
-│      Controllers Layer              │  ← Lógica de control de flujo
-├─────────────────────────────────────┤
-│        Models Layer                 │  ← Lógica de negocio
-├─────────────────────────────────────┤
-│       Services Layer                │  ← Servicios externos (Cloudinary)
-├─────────────────────────────────────┤
-│      Schemas Layer                  │  ← Esquemas de Mongoose
-└─────────────────────────────────────┘
+```text
+┌───────────────────────────────────────────────────────────┐
+│         Routes Layer & Socket.IO Server                   │  ← Endpoints REST y eventos WebSocket
+├───────────────────────────────────────────────────────────┤
+│      Middlewares Layer (REST & Socket Handshake)          │  ← Validación Zod, JWT Auth, RBAC, Multer
+├───────────────────────────────────────────────────────────┤
+│      Controllers Layer                                    │  ← Lógica de control HTTP
+├───────────────────────────────────────────────────────────┤
+│        Models Layer                                       │  ← Lógica de negocio y consultas
+├───────────────────────────────────────────────────────────┤
+│       Services Layer                                      │  ← SocketService, NotificationService, EmailService, CloudinaryService
+├───────────────────────────────────────────────────────────┤
+│      Schemas Layer                                        │  ← Esquemas y modelos Mongoose
+└───────────────────────────────────────────────────────────┘
 ```
 
-### Patrón de Diseño
+### Patrones Utilizados
 
-- **Singleton Pattern**: Utilizado en modelos, controladores y servicios
-- **Middleware Pattern**: Para procesamiento de requests
-- **Repository Pattern**: Modelos actúan como repositorios de datos
+- **Singleton Pattern**: Utilizado en modelos, controladores y servicios (`SocketService`, `NotificationService`, `EmailService`, `CloudinaryService`)
+- **Middleware Pattern**: Para autenticación HTTP/WebSocket, autorización por roles, validación Zod y manejo centralizado de errores
+- **Repository Pattern**: Los módulos en `src/models/` encapsulan el acceso a los esquemas de Mongoose
+
+---
 
 ## ✨ Características Principales
 
-### 🔐 Sistema de Autenticación
+### 🔐 Sistema de Autenticación y Perfil
 
-- Registro de usuarios con validación completa
-- Login con generación de token JWT
-- Protección de rutas mediante middleware de autenticación
-- Control de acceso basado en roles (RBAC)
-- Cambio de contraseña seguro
-- Gestión de perfil de usuario
+- Registro y login con generación de token JWT
+- Recuperación y restablecimiento de contraseña mediante token temporal por email
+- Actualización de perfil (incluyendo preferencia `emailNotifications`)
+- Cambio de contraseña verificando la actual y eliminación de cuenta (limpiando mascotas, solicitudes y notificaciones asociadas)
+- Control de acceso basado en roles (`admin` / `user`)
 
-### 🐕 Gestión de Mascotas
+### 🐕 Gestión de Mascotas y 📸 Imágenes
 
-- CRUD completo de mascotas
-- Tipos soportados: perro, gato
-- Información detallada: nombre, edad, raza, descripción
-- Sistema de imágenes múltiples por mascota
-- Estado de adopción
-- Relación con usuario adoptante
-
-### 📸 Gestión de Imágenes
-
-- Subida múltiple de imágenes (hasta 5 por mascota)
-- Optimización automática de imágenes
-- Límite de tamaño: 5MB por imagen
-- Formatos soportados: JPG, PNG, WEBP
-- Eliminación individual de imágenes
-- Almacenamiento en Cloudinary
+- CRUD completo de mascotas (`perro` / `gato`) con filtros y paginación
+- Subida múltiple de imágenes (hasta 5 por mascota, máx. 5MB, formatos JPG/PNG/WEBP)
+- Optimización automática y eliminación individual en Cloudinary
 
 ### 👥 Sistema de Solicitudes de Adopción
 
-- Usuarios autenticados pueden crear solicitudes de adopción
-- Sistema de estados: pendiente, aprobada, rechazada, cancelada
-- Usuarios pueden cancelar sus propias solicitudes pendientes
-- Administradores pueden aprobar o rechazar solicitudes
-- Aprobación automática marca la mascota como adoptada
-- Rechazo automático de otras solicitudes pendientes al aprobar una
-- Consulta de solicitudes por usuario o por mascota
-- Notas administrativas en revisiones
+- Creación de solicitudes por usuarios autenticados (validando duplicados pendientes y estado de adopción)
+- Estados: pendiente, aprobada, rechazada, cancelada
+- Aprobación marca automáticamente la mascota como adoptada y rechaza las demás solicitudes pendientes
+- Estadísticas mensuales de adopciones y métricas globales de dashboard para administradores
 
-### 🧑‍💼 Administración de Usuarios
+### 🔔 Sistema de Notificaciones (In-App + Tiempo Real + Email)
 
-- CRUD completo de usuarios (solo admin)
-- Filtros por rol, estado activo y búsqueda por nombre/email
-- Paginación y ordenamiento
-- Desactivación de usuarios (soft delete)
-- Eliminación física (hard delete)
-- Cambio de contraseña verificando la contraseña actual
+- Persistencia de notificaciones en MongoDB con paginación y conteo de no leídas
+- Emisión instantánea mediante **Socket.IO** a la sala privada de cada usuario
+- Notificación automática a todos los admins activos cuando se crea una solicitud
+- Notificación al usuario solicitante ante cambios de estado, incluyendo las solicitudes rechazadas automáticamente al aprobarse otra para la misma mascota
+- Envío de correo electrónico con plantilla MJML
+
+---
 
 ## 📦 Instalación
 
 ### Requisitos Previos
 
-- Node.js >= 16.x
-- MongoDB >= 5.x
-- pnpm >= 8.x (recomendado) o npm
+- Node.js >= 18.x
+- MongoDB >= 5.x (local o MongoDB Atlas)
+- pnpm >= 10.x (recomendado) o npm
 
 ### Pasos de Instalación
 
 1. **Clonar el repositorio**
+
 ```bash
 git clone https://github.com/emmanuel-cruz-dev/rescue-connect.git
 cd rescue-connect/backend
 ```
 
 2. **Instalar dependencias**
+
 ```bash
 pnpm install
-# o
-npm install
 ```
 
 3. **Configurar variables de entorno**
+
 ```bash
 cp .env.example .env
 ```
@@ -186,17 +184,16 @@ cp .env.example .env
 4. **Editar el archivo `.env`** con tus credenciales
 
 5. **Iniciar el servidor de desarrollo**
+
 ```bash
 pnpm dev
-# o
-npm run dev
 ```
+
+---
 
 ## ⚙️ Configuración
 
-### Variables de Entorno
-
-Crear un archivo `.env` en la raíz del proyecto backend:
+### Variables de Entorno (`.env`)
 
 ```env
 ### MongoDB
@@ -214,20 +211,19 @@ CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-### Port
+### Port & Environment
 PORT=3000
+NODE_ENV=development
+
+### Email & CORS (Socket.IO / Enlaces en emails)
+EMAIL_USER=tu@gmail.com
+EMAIL_PASS=xxxx xxxx xxxx xxxx
+FRONTEND_URL=http://localhost:4200
 ```
 
-### Configuración de MongoDB
+> **Nota sobre `FRONTEND_URL`**: Se utiliza tanto para construir los enlaces en los correos (restablecimiento de contraseña y estado de adopción) como para configurar el CORS de Socket.IO. Podés indicar múltiples orígenes separados por coma (ej: `https://rescue-connect-rs.vercel.app,http://localhost:4200`).
 
-- **Local**: MongoDB debe estar ejecutándose en `localhost:27017`
-- **Cloud**: Usar MongoDB Atlas y actualizar `MONGODB_URI`
-
-### Configuración de Cloudinary
-
-1. Crear cuenta en [Cloudinary](https://cloudinary.com/)
-2. Obtener credenciales del dashboard
-3. Configurar variables de entorno
+---
 
 ## 🚀 Scripts Disponibles
 
@@ -235,91 +231,96 @@ PORT=3000
 # Desarrollo con hot-reload
 pnpm dev
 
-# Compilar TypeScript a JavaScript
+# Compilar TypeScript a JavaScript (dist/)
 pnpm build
 
 # Ejecutar versión compilada
 pnpm start
-
-# Ejecutar tests (pendiente implementación)
-pnpm test
 ```
+
+---
 
 ## 📁 Estructura del Proyecto
 
-```
+```text
 backend/
 ├── src/
-│   ├── app.ts                    # Configuración de Express
-│   ├── index.ts                  # Punto de entrada de la aplicación
+│   ├── app.ts                          # Configuración de Express y middlewares globales
+│   ├── index.ts                        # Servidor HTTP, inicialización de DB y Socket.IO
 │   │
-│   ├── config/                   # Configuraciones
-│   │   ├── cloudinary.config.ts  # Configuración de Cloudinary
-│   │   ├── dbClient.config.ts    # Cliente de MongoDB
-│   │   └── env.ts                # Variables de entorno
+│   ├── config/                         # Configuraciones
+│   │   ├── cloudinary.config.ts
+│   │   ├── dbClient.config.ts
+│   │   └── env.ts
 │   │
-│   ├── controllers/              # Controladores
-│   │   ├── adoption.controller.ts # Controlador de adopciones
-│   │   ├── auth.controller.ts    # Controlador de autenticación
-│   │   ├── pets.controller.ts    # Controlador de mascotas
-│   │   └── users.controller.ts   # Controlador de usuarios
+│   ├── controllers/                    # Controladores HTTP
+│   │   ├── admin.controller.ts
+│   │   ├── adoption.controller.ts
+│   │   ├── auth.controller.ts
+│   │   ├── index.ts
+│   │   ├── notification.controller.ts
+│   │   ├── pets.controller.ts
+│   │   └── users.controller.ts
 │   │
-│   ├── docs/                     # Documentación Swagger
-│   │   ├── swagger.ts            # Configuración de Swagger
-│   │   └── routes.swagger.ts     # Definición de rutas en Swagger
+│   ├── docs/                           # Documentación OpenAPI / Swagger
+│   │   ├── routes.swagger.ts
+│   │   └── swagger.ts
 │   │
-│   ├── middlewares/              # Middlewares
-│   │   ├── auth.middleware.ts    # Autenticación y autorización
-│   │   ├── error.middleware.ts   # Manejo de errores
-│   │   ├── upload.middleware.ts  # Configuración de Multer
-│   │   └── validate.middleware.ts # Validación con Zod
+│   ├── middlewares/                    # Middlewares de Express
+│   │   ├── auth.middleware.ts
+│   │   ├── error.middleware.ts
+│   │   ├── index.ts
+│   │   ├── upload.middleware.ts
+│   │   └── validate.middleware.ts
 │   │
-│   ├── models/                   # Modelos (lógica de negocio)
-│   │   ├── adoption.model.ts     # Modelo de adopciones
-│   │   ├── auth.model.ts         # Modelo de autenticación
-│   │   ├── pets.model.ts         # Modelo de mascotas
-│   │   └── user.model.ts         # Modelo de administración de usuarios
+│   ├── models/                         # Capa de lógica de negocio
+│   │   ├── admin.model.ts
+│   │   ├── adoption.model.ts
+│   │   ├── auth.model.ts
+│   │   ├── index.ts
+│   │   ├── notification.model.ts
+│   │   ├── pets.model.ts
+│   │   └── user.model.ts
 │   │
-│   ├── routes/                   # Definición de rutas
-│   │   ├── adoption.routes.ts    # Rutas de adopciones
-│   │   ├── auth.routes.ts        # Rutas de autenticación
-│   │   ├── index.ts              # Router principal
-│   │   ├── pets.routes.ts        # Rutas de mascotas
-│   │   └── user.routes.ts        # Rutas de usuarios
+│   ├── routes/                         # Definición de rutas (/api/v1/*)
+│   │   ├── admin.routes.ts
+│   │   ├── adoption.routes.ts
+│   │   ├── auth.routes.ts
+│   │   ├── index.ts
+│   │   ├── notification.routes.ts
+│   │   ├── pets.routes.ts
+│   │   └── user.routes.ts
 │   │
-│   ├── schemas/                  # Esquemas de Mongoose
-│   │   ├── adoption.schema.ts    # Esquema de solicitud de adopción
-│   │   ├── auth.schema.ts        # Esquema de usuario (auth)
-│   │   ├── pets.schema.ts        # Esquema de mascota
-│   │   └── user.schema.ts        # Esquema de usuario (admin)
+│   ├── schemas/                        # Esquemas de Mongoose
+│   │   ├── adoption.schema.ts
+│   │   ├── index.ts
+│   │   ├── notification.schema.ts
+│   │   ├── pets.schema.ts
+│   │   └── user.schema.ts
 │   │
-│   ├── services/                 # Servicios externos
-│   │   └── cloudinary.service.ts # Servicio de Cloudinary
+│   ├── services/                       # Servicios externos y de dominio
+│   │   ├── cloudinary.service.ts
+│   │   ├── email.service.ts
+│   │   ├── notification.service.ts
+│   │   └── socket.service.ts
 │   │
-│   ├── types/                    # Definiciones de tipos
-│   │   ├── adoption.types.ts     # Tipos de adopciones
-│   │   ├── common.types.ts       # Tipos compartidos
-│   │   ├── index.ts              # Re-exports de tipos
-│   │   ├── pet.types.ts          # Tipos de mascotas
-│   │   └── user.types.ts         # Tipos de usuarios
+│   ├── templates/                      # Plantillas de correo MJML
+│   │   ├── adoptionStatus.mjml
+│   │   ├── layout.mjml
+│   │   └── resetPassword.mjml
 │   │
-│   ├── utils/                    # Utilidades
-│   │   └── jwt.utils.ts          # Utilidades JWT
-│   │
-│   └── validators/               # Validadores Zod
-│       ├── adoption.validator.ts # Validadores de adopciones
-│       ├── auth.validator.ts     # Validadores de autenticación
-│       ├── pet.validator.ts      # Validadores de mascotas
-│       └── user.validator.ts     # Validadores de usuarios
+│   ├── types/                          # Tipos TypeScript
+│   ├── utils/                          # JWT y renderizado de plantillas
+│   └── validators/                     # Validadores Zod
 │
-├── .env                          # Variables de entorno (no versionado)
-├── .env.example                  # Ejemplo de variables de entorno
-├── .gitignore                    # Archivos ignorados por Git
-├── package.json                  # Dependencias y scripts
-├── pnpm-lock.yaml                # Lock file de pnpm
-├── tsconfig.json                 # Configuración de TypeScript
-└── README.md                     # Este archivo
+├── .env.example
+├── package.json
+├── pnpm-lock.yaml
+├── tsconfig.json
+└── README.md
 ```
+
+---
 
 ## 🌐 API Endpoints
 
@@ -327,551 +328,199 @@ backend/
 
 - **Producción**: `https://rescue-connect-kkfo.onrender.com`
 - **Desarrollo**: `http://localhost:3000`
+- **Healthcheck**: `GET /api/v1/health`
 
 ### Autenticación (`/api/v1/auth`)
 
-| Método | Endpoint           | Descripción                | Auth | Rol        |
-| ------ | ------------------ | -------------------------- | ---- | ---------- |
-| POST   | `/register`        | Registrar nuevo usuario    | No   | -          |
-| POST   | `/login`           | Iniciar sesión             | No   | -          |
-| GET    | `/profile`         | Obtener perfil del usuario | Sí   | user/admin |
-| PUT    | `/profile`         | Actualizar perfil          | Sí   | user/admin |
-| POST   | `/change-password` | Cambiar contraseña         | Sí   | user/admin |
-| GET    | `/my-pets`         | Obtener mascotas adoptadas | Sí   | user/admin |
+| Método | Endpoint                 | Descripción                              | Auth | Rol        |
+| ------ | ------------------------ | ---------------------------------------- | ---- | ---------- |
+| POST   | `/register`              | Registrar nuevo usuario                  | No   | -          |
+| POST   | `/login`                 | Iniciar sesión                           | No   | -          |
+| POST   | `/forgot-password`       | Solicitar email de recuperación          | No   | -          |
+| POST   | `/reset-password/:token` | Restablecer contraseña con token         | No   | -          |
+| GET    | `/profile`               | Obtener perfil del usuario autenticado   | Sí   | user/admin |
+| PUT    | `/profile`               | Actualizar perfil y `emailNotifications` | Sí   | user/admin |
+| DELETE | `/profile`               | Eliminar cuenta propia                   | Sí   | user/admin |
+| POST   | `/change-password`       | Cambiar contraseña                       | Sí   | user/admin |
+| GET    | `/my-pets`               | Obtener mascotas adoptadas del usuario   | Sí   | user/admin |
 
 ### Mascotas (`/api/v1/pets`)
 
-| Método | Endpoint                | Descripción                                                    | Auth | Rol   |
-| ------ | ----------------------- | -------------------------------------------------------------- | ---- | ----- |
-| GET    | `/`                     | Listar todas las mascotas (acepta query `?adopted=true/false`) | No   | -     |
-| GET    | `/:id`                  | Obtener mascota por ID                                         | No   | -     |
-| POST   | `/`                     | Crear nueva mascota                                            | Sí   | admin |
-| PUT    | `/:id`                  | Actualizar mascota                                             | Sí   | admin |
-| DELETE | `/:id`                  | Eliminar mascota                                               | Sí   | admin |
-| POST   | `/:id/images`           | Subir imágenes                                                 | Sí   | admin |
-| DELETE | `/:id/images/:publicId` | Eliminar imagen                                                | Sí   | admin |
+| Método | Endpoint                | Descripción                              | Auth | Rol   |
+| ------ | ----------------------- | ---------------------------------------- | ---- | ----- |
+| GET    | `/`                     | Listar mascotas con filtros y paginación | No   | -     |
+| GET    | `/:id`                  | Obtener mascota por ID                   | No   | -     |
+| POST   | `/`                     | Crear nueva mascota                      | Sí   | admin |
+| PUT    | `/:id`                  | Actualizar mascota                       | Sí   | admin |
+| DELETE | `/:id`                  | Eliminar mascota                         | Sí   | admin |
+| POST   | `/:id/images`           | Subir hasta 5 imágenes                   | Sí   | admin |
+| DELETE | `/:id/images/:publicId` | Eliminar imagen                          | Sí   | admin |
 
 ### Usuarios (`/api/v1/users`)
 
-| Método | Endpoint              | Descripción                                    | Auth | Rol        |
-| ------ | --------------------- | ---------------------------------------------- | ---- | ---------- |
-| GET    | `/`                   | Listar usuarios con filtros y paginación       | Sí   | admin      |
-| GET    | `/:id`                | Obtener usuario por ID                         | Sí   | admin      |
-| POST   | `/`                   | Crear usuario                                  | Sí   | admin      |
-| PUT    | `/:id`                | Actualizar usuario (sin contraseña)            | Sí   | admin      |
-| PATCH  | `/:id/password`       | Cambiar contraseña (verificando la actual)     | Sí   | user/admin |
-| PATCH  | `/:id/deactivate`     | Desactivar usuario (soft delete)               | Sí   | admin      |
-| DELETE | `/:id`                | Eliminar usuario permanentemente               | Sí   | admin      |
+| Método | Endpoint             | Descripción                                        | Auth | Rol        |
+| ------ | -------------------- | -------------------------------------------------- | ---- | ---------- |
+| GET    | `/`                  | Listar usuarios con filtros y paginación           | Sí   | admin      |
+| GET    | `/:id`               | Obtener usuario por ID                             | Sí   | admin      |
+| POST   | `/`                  | Crear usuario                                      | Sí   | admin      |
+| PUT    | `/:id`               | Actualizar usuario                                 | Sí   | admin      |
+| PATCH  | `/:id/password`      | Cambiar contraseña                                 | Sí   | user/admin |
+| PATCH  | `/:id/deactivate`    | Desactivar usuario (soft delete)                   | Sí   | admin      |
+| PATCH  | `/:id/notifications` | Actualizar preferencia de notificaciones por email | Sí   | user/admin |
+| DELETE | `/:id`               | Eliminar usuario permanentemente                   | Sí   | admin      |
 
 ### Solicitudes de Adopción (`/api/v1/adoptions`)
 
-#### Rutas de Usuario
+| Método | Endpoint                       | Descripción                              | Auth | Rol        |
+| ------ | ------------------------------ | ---------------------------------------- | ---- | ---------- |
+| POST   | `/pets/:petId/request`         | Crear solicitud de adopción              | Sí   | user/admin |
+| GET    | `/my-requests`                 | Obtener solicitudes propias (`?status=`) | Sí   | user/admin |
+| PATCH  | `/requests/:requestId/cancel`  | Cancelar solicitud propia pendiente      | Sí   | user/admin |
+| GET    | `/requests`                    | Listar todas las solicitudes             | Sí   | admin      |
+| GET    | `/requests/:requestId`         | Obtener solicitud por ID                 | Sí   | admin      |
+| GET    | `/pets/:petId/requests`        | Obtener solicitudes de una mascota       | Sí   | admin      |
+| PATCH  | `/requests/:requestId/approve` | Aprobar solicitud                        | Sí   | admin      |
+| PATCH  | `/requests/:requestId/reject`  | Rechazar solicitud                       | Sí   | admin      |
+| GET    | `/stats/monthly`               | Estadísticas mensuales (`?year=`)        | Sí   | admin      |
 
-| Método | Endpoint                      | Descripción                 | Auth | Rol        |
-| ------ | ----------------------------- | --------------------------- | ---- | ---------- |
-| POST   | `/pets/:petId/request`        | Crear solicitud de adopción | Sí   | user/admin |
-| GET    | `/my-requests`                | Obtener mis solicitudes     | Sí   | user/admin |
-| PATCH  | `/requests/:requestId/cancel` | Cancelar solicitud propia   | Sí   | user/admin |
+### Notificaciones (`/api/v1/notifications`)
 
-#### Rutas de Administrador
+| Método | Endpoint        | Descripción                                              | Auth | Rol        |
+| ------ | --------------- | -------------------------------------------------------- | ---- | ---------- |
+| GET    | `/`             | Listar notificaciones del usuario (`?page=1&limit=50`)   | Sí   | user/admin |
+| GET    | `/unread-count` | Obtener conteo de notificaciones no leídas (`{ count }`) | Sí   | user/admin |
+| PATCH  | `/read-all`     | Marcar todas como leídas                                 | Sí   | user/admin |
+| PATCH  | `/:id/read`     | Marcar una notificación como leída                       | Sí   | user/admin |
+| DELETE | `/:id`          | Eliminar una notificación                                | Sí   | user/admin |
 
-| Método | Endpoint                       | Descripción                        | Auth | Rol   |
-| ------ | ------------------------------ | ---------------------------------- | ---- | ----- |
-| GET    | `/requests`                    | Listar todas las solicitudes       | Sí   | admin |
-| GET    | `/requests/:requestId`         | Obtener solicitud por ID           | Sí   | admin |
-| GET    | `/pets/:petId/requests`        | Obtener solicitudes de una mascota | Sí   | admin |
-| PATCH  | `/requests/:requestId/approve` | Aprobar solicitud                  | Sí   | admin |
-| PATCH  | `/requests/:requestId/reject`  | Rechazar solicitud                 | Sí   | admin |
+### Administración (`/api/v1/admin`)
 
-### Ejemplos de Uso
+| Método | Endpoint     | Descripción                                  | Auth | Rol   |
+| ------ | ------------ | -------------------------------------------- | ---- | ----- |
+| GET    | `/dashboard` | Obtener estadísticas generales del dashboard | Sí   | admin |
 
-#### Registro de Usuario
+---
 
-```bash
-POST /api/v1/auth/register
-Content-Type: application/json
+## 🔌 Notificaciones en Tiempo Real (Socket.IO)
 
-{
-  "email": "usuario@ejemplo.com",
-  "password": "password123",
-  "firstName": "Juan",
-  "lastName": "Pérez",
-  "phone": "+54 11 1234-5678",
-  "address": "Calle Falsa 123, Buenos Aires"
-}
+El servidor de **Socket.IO** corre sobre el mismo servidor HTTP en `src/index.ts` y es gestionado por `SocketService` (`src/services/socket.service.ts`).
+
+### Conexión y Autenticación
+
+1. El cliente debe conectarse enviando el JWT en el handshake:
+
+```typescript
+const socket = io(API_URL, {
+  auth: { token: accessToken },
+});
 ```
 
-#### Login
+2. El middleware `io.use(...)` verifica el token con `JWTUtils.verifyToken`. Si es inválido o falta, rechaza la conexión.
+3. Al conectarse exitosamente, el servidor une automáticamente el socket a una sala privada con el ID del usuario (`socket.join(decoded.userId)`).
 
-```bash
-POST /api/v1/auth/login
-Content-Type: application/json
+### Eventos Emitidos por el Servidor
 
-{
-  "email": "usuario@ejemplo.com",
-  "password": "password123"
-}
-```
-
-**Respuesta:**
+- **`new_notification`**: Enviado a la sala `userId` cada vez que `NotificationService.notify(...)` crea una notificación.
 
 ```json
 {
-  "status": "success",
-  "message": "Login exitoso",
-  "data": {
-    "user": {
-      "_id": "...",
-      "email": "usuario@ejemplo.com",
-      "firstName": "Juan",
-      "lastName": "Pérez",
-      "phone": "+54 11 1234-5678",
-      "address": "Calle Falsa 123, Buenos Aires",
-      "role": "user",
-      "isActive": true,
-      "createdAt": "2024-01-01T00:00:00.000Z",
-      "updatedAt": "2024-01-01T00:00:00.000Z"
-    },
-    "tokens": {
-      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-    }
-  }
+  "_id": "67...",
+  "userId": "66...",
+  "type": "adoption_approved",
+  "title": "¡Solicitud aprobada!",
+  "message": "Tu solicitud de adopción para Max fue aprobada. ¡Felicitaciones!",
+  "read": false,
+  "metadata": {
+    "requestId": "67...",
+    "petName": "Max"
+  },
+  "createdAt": "2026-12-17T12:00:00.000Z",
+  "updatedAt": "2026-12-17T12:00:00.000Z"
 }
 ```
 
-#### Crear Mascota (Admin)
+### Tipos de Notificación (`NotificationType`)
 
-```bash
-POST /api/v1/pets
-Authorization: Bearer <token>
-Content-Type: application/json
+| Tipo                 | Destinatario              | Disparo                                                | ¿Envía Email?                          |
+| -------------------- | ------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| `adoption_created`   | Todos los `admin` activos | Al crear una solicitud de adopción                     | No                                     |
+| `adoption_approved`  | Usuario solicitante       | Al aprobar una solicitud                               | Sí (si `emailNotifications !== false`) |
+| `adoption_rejected`  | Usuario(s) solicitante(s) | Al rechazar manualmente o por adopción de otro usuario | Sí (si `emailNotifications !== false`) |
+| `adoption_cancelled` | Usuario solicitante       | Al cancelar una solicitud propia                       | Sí (si `emailNotifications !== false`) |
 
-{
-  "name": "Max",
-  "type": "perro",
-  "age": 3,
-  "breed": "Golden Retriever",
-  "description": "Perro muy cariñoso y juguetón"
-}
-```
-
-#### Listar Mascotas con Filtro
-
-```bash
-# Obtener todas las mascotas
-GET /api/v1/pets
-
-# Obtener solo mascotas adoptadas
-GET /api/v1/pets?adopted=true
-
-# Obtener solo mascotas disponibles (no adoptadas)
-GET /api/v1/pets?adopted=false
-```
-
-#### Subir Imágenes de Mascota (Admin)
-
-```bash
-POST /api/v1/pets/:id/images
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-images: [archivo1.jpg, archivo2.jpg]
-```
-
-#### Listar Usuarios con Filtros (Admin)
-
-```bash
-# Listar todos los usuarios
-GET /api/v1/users
-Authorization: Bearer <token>
-
-# Filtrar por rol
-GET /api/v1/users?role=admin
-
-# Filtrar usuarios inactivos
-GET /api/v1/users?isActive=false
-
-# Buscar por nombre o email
-GET /api/v1/users?search=juan
-
-# Paginación y ordenamiento
-GET /api/v1/users?page=2&limit=20&sortBy=createdAt&order=asc
-```
-
-#### Crear Usuario (Admin)
-
-```bash
-POST /api/v1/users
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "email": "nuevo@ejemplo.com",
-  "password": "password123",
-  "firstName": "María",
-  "lastName": "González",
-  "phone": "+54 11 9876-5432",
-  "address": "Av. Corrientes 1234, Buenos Aires",
-  "role": "user"
-}
-```
-
-#### Cambiar Contraseña de Usuario
-
-```bash
-PATCH /api/v1/users/:id/password
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "currentPassword": "password123",
-  "newPassword": "nuevaPassword456"
-}
-```
-
-#### Desactivar Usuario (Admin)
-
-```bash
-PATCH /api/v1/users/:id/deactivate
-Authorization: Bearer <token>
-```
-
-#### Crear Solicitud de Adopción
-
-```bash
-POST /api/v1/adoptions/pets/:petId/request
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "message": "Me encantaría adoptar a esta mascota. Tengo experiencia con perros y un jardín amplio."
-}
-```
-
-#### Obtener Mis Solicitudes de Adopción
-
-```bash
-GET /api/v1/adoptions/my-requests
-Authorization: Bearer <token>
-
-# Filtrar por estado
-GET /api/v1/adoptions/my-requests?status=pending
-```
-
-#### Cancelar Solicitud (Usuario)
-
-```bash
-PATCH /api/v1/adoptions/requests/:requestId/cancel
-Authorization: Bearer <token>
-```
-
-#### Aprobar Solicitud (Admin)
-
-```bash
-PATCH /api/v1/adoptions/requests/:requestId/approve
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "adminNotes": "Solicitante verificado. Excelentes referencias."
-}
-```
-
-#### Rechazar Solicitud (Admin)
-
-```bash
-PATCH /api/v1/adoptions/requests/:requestId/reject
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "adminNotes": "No cumple con los requisitos de espacio."
-}
-```
+---
 
 ## 📊 Modelos de Datos
 
-### Usuario (User)
+### Usuario (`User`)
+
+- `firstName`, `lastName`, `email` (único), `password` (hash bcrypt, `select: false`)
+- `phone?`, `address?`, `role` (`"admin" | "user"`), `isActive`
+- `emailNotifications`: `boolean` (default: `true`)
+- `resetPasswordToken?`, `resetPasswordExpires?`
+
+### Mascota (`Pet`)
+
+- `name`, `type` (`"perro" | "gato"`), `birthDate`, `gender` (`"macho" | "hembra"`), `size`, `breed`, `description?`
+- `images`: array de `{ url, publicId }`
+- `isSterilized`, `isVaccinated`, `adopted`, `adoptedBy?`
+
+### Solicitud de Adopción (`AdoptionRequest`)
+
+- `petId`, `userId`, `status` (`"pending" | "approved" | "rejected" | "cancelled"`), `message?`, `adminNotes?`, `reviewedBy?`, `reviewedAt?`
+
+### Notificación (`Notification`)
 
 ```typescript
-interface IUser {
-  firstName: string; // Nombre (2-50 caracteres)
-  lastName: string; // Apellido (2-50 caracteres)
-  email: string; // Email único (validado)
-  password: string; // Contraseña hasheada (8-100 caracteres)
-  phone: string; // Teléfono (8-50 caracteres)
-  address: string; // Dirección (2-200 caracteres)
-  role: "admin" | "user"; // Rol del usuario (default: "user")
-  isActive: boolean; // Estado de la cuenta (default: true)
-  createdAt: Date; // Fecha de creación
-  updatedAt: Date; // Fecha de actualización
+interface INotification {
+  userId: Types.ObjectId;
+  type:
+    | "adoption_approved"
+    | "adoption_rejected"
+    | "adoption_cancelled"
+    | "adoption_created";
+  title: string;
+  message: string;
+  read: boolean;
+  metadata?: {
+    requestId?: string;
+    petName?: string;
+  };
+  createdAt: Date;
+  updatedAt: Date;
 }
 ```
 
-**Validaciones:**
-
-- Nombre y apellido: solo letras (incluye acentos y ñ)
-- Email: formato válido y único
-- Password: mínimo 8 caracteres, hasheada con bcrypt
-- Phone: formato de número telefónico válido
-
-**Métodos:**
-
-- `comparePassword(password: string)`: Compara contraseña con hash
-- `toJSON()`: Elimina password del objeto al serializar
-
-**Índices:**
-
-- Email (único)
-
-### Mascota (Pet)
-
-```typescript
-interface IPet {
-  name: string; // Nombre (3-50 caracteres)
-  type: "perro" | "gato"; // Tipo de mascota
-  birthDate: Date; // Fecha de nacimiento
-  gender: "macho" | "hembra"; // Género
-  size: "pequeño" | "mediano" | "grande" | "extra grande"; // Tamaño
-  breed: string; // Raza
-  description?: string; // Descripción (max 500 caracteres)
-  images?: IPetImage[]; // Array de imágenes
-  isSterilized: boolean; // Si está esterilizada (default: false)
-  isVaccinated: boolean; // Si está vacunada (default: false)
-  adopted: boolean; // Estado de adopción (default: false)
-  adoptedBy?: ObjectId; // ID del usuario adoptante
-  createdAt: Date; // Fecha de creación
-  updatedAt: Date; // Fecha de actualización
-}
-
-interface IPetImage {
-  url: string; // URL de Cloudinary
-  publicId: string; // ID público de Cloudinary
-}
-```
-
-**Índices:**
-
-- `adoptedBy`: Para búsquedas por usuario
-- `adopted`, `type`, `gender`, `size`: Para filtros combinados
-- `createdAt`, `birthDate`: Para ordenamiento
-
-### Solicitud de Adopción (AdoptionRequest)
-
-```typescript
-interface IAdoptionRequest {
-  petId: ObjectId; // ID de la mascota
-  userId: ObjectId; // ID del usuario solicitante
-  status: "pending" | "approved" | "rejected" | "cancelled"; // Estado
-  message?: string; // Mensaje del solicitante (max 500 caracteres)
-  adminNotes?: string; // Notas del administrador (max 500 caracteres)
-  reviewedBy?: ObjectId; // ID del admin que revisó
-  reviewedAt?: Date; // Fecha de revisión
-  createdAt: Date; // Fecha de creación
-  updatedAt: Date; // Fecha de actualización
-}
-```
-
-**Estados:**
-
-- `pending`: Solicitud creada, esperando revisión
-- `approved`: Solicitud aprobada por admin (mascota adoptada)
-- `rejected`: Solicitud rechazada por admin
-- `cancelled`: Solicitud cancelada por el usuario
-
-**Validaciones:**
-
-- No se pueden crear solicitudes duplicadas pendientes para la misma mascota
-- Solo se pueden cancelar solicitudes en estado `pending`
-- Solo se pueden aprobar/rechazar solicitudes en estado `pending`
-- Al aprobar una solicitud, se rechazan automáticamente las demás pendientes
-
-**Índices:**
-
-- `petId`: Para búsquedas por mascota
-- `userId`: Para búsquedas por usuario
-- `status`: Para filtrar por estado
-- Índice compuesto `[petId, userId, status]`: Para validar duplicados
+---
 
 ## 🔒 Middlewares
 
-### 1. Authentication Middleware (`authenticate`)
+- **`authenticate`** (`src/middlewares/auth.middleware.ts`): Valida el header `Authorization: Bearer <token>` y asigna `req.user`.
+- **`authorize(...roles)`** (`src/middlewares/auth.middleware.ts`): Verifica que `req.user.role` pertenezca a los roles permitidos.
+- **`validate(schema)`** (`src/middlewares/validate.middleware.ts`): Valida `body`, `params` y `query` con Zod.
+- **`upload`** (`src/middlewares/upload.middleware.ts`): Multer en memoria (máx. 5 archivos de 5MB en JPG/PNG/WEBP).
+- **`errorHandler`** (`src/middlewares/error.middleware.ts`): Manejo centralizado de errores de Mongoose, Multer y lógica de negocio.
 
-**Ubicación:** `src/middlewares/auth.middleware.ts`
-
-**Función:** Verifica que el usuario esté autenticado mediante token JWT.
-
-**Proceso:**
-
-1. Extrae el token del header `Authorization: Bearer <token>`
-2. Verifica la validez del token con JWT
-3. Decodifica el payload y lo agrega a `req.user`
-4. Permite continuar si es válido, retorna 401 si no
-
-**Uso:**
-
-```typescript
-router.get("/profile", authenticate, controller.getProfile);
-```
-
-### 2. Authorization Middleware (`authorize`)
-
-**Ubicación:** `src/middlewares/auth.middleware.ts`
-
-**Función:** Verifica que el usuario tenga el rol necesario.
-
-**Proceso:**
-
-1. Verifica que `req.user` exista (debe usarse después de `authenticate`)
-2. Comprueba si el rol del usuario está en la lista de roles permitidos
-3. Permite continuar si tiene permisos, retorna 403 si no
-
-**Uso:**
-
-```typescript
-router.post("/pets", authenticate, authorize("admin"), controller.create);
-```
-
-### 3. Validation Middleware (`validate`)
-
-**Ubicación:** `src/middlewares/validate.middleware.ts`
-
-**Función:** Valida los datos de entrada usando esquemas Zod.
-
-**Proceso:**
-
-1. Recibe un esquema Zod
-2. Valida `body`, `params` y `query` del request
-3. Retorna errores detallados si la validación falla
-4. Permite continuar si los datos son válidos
-
-**Uso:**
-
-```typescript
-router.post("/register", validate(registerSchema), controller.register);
-```
-
-### 4. Upload Middleware (`upload`)
-
-**Ubicación:** `src/middlewares/upload.middleware.ts`
-
-**Función:** Configura Multer para manejo de archivos.
-
-**Configuración:**
-
-- **Storage:** Memoria (buffer)
-- **Formatos permitidos:** JPG, JPEG, PNG, WEBP
-- **Tamaño máximo:** 5MB por archivo
-- **Cantidad máxima:** 5 archivos
-
-**Uso:**
-
-```typescript
-router.post("/:id/images", upload.array("images", 5), controller.uploadImages);
-```
-
-### 5. Error Handler Middleware (`errorHandler`)
-
-**Ubicación:** `src/middlewares/error.middleware.ts`
-
-**Función:** Maneja todos los errores de la aplicación de forma centralizada.
-
-**Errores Manejados:**
-
-- Errores de validación de Mongoose
-- Errores de cast (ID inválido)
-- Duplicados de MongoDB (código 11000)
-- Errores de negocio personalizados
-- Errores de Multer (tamaño de archivo)
-- Error genérico 500
+---
 
 ## 🔧 Servicios
 
-### Cloudinary Service
+- **`SocketService`** (`src/services/socket.service.ts`): Inicializa Socket.IO, autentica handshakes mediante JWT, gestiona salas por usuario y expone `emitToUser(userId, event, data)`.
+- **`NotificationService`** (`src/services/notification.service.ts`): Persiste la notificación en MongoDB, emite `new_notification` vía Socket.IO y dispara el email de estado si corresponde.
+- **`EmailService`** (`src/services/email.service.ts`): Renderiza plantillas MJML (`resetPassword`, `adoptionStatus`) y envía correos mediante Nodemailer.
+- **`CloudinaryService`** (`src/services/cloudinary.service.ts`): Subida, optimización (máx. 800x800, calidad y formato automáticos) y eliminación de imágenes en Cloudinary.
 
-**Ubicación:** `src/services/cloudinary.service.ts`
-
-**Métodos:**
-
-#### `uploadImage(file, folder?)`
-
-Sube una imagen a Cloudinary con optimización automática.
-
-**Parámetros:**
-
-- `file`: Archivo de Multer
-- `folder`: Carpeta en Cloudinary (default: "rescue-connect/pets")
-
-**Transformaciones aplicadas:**
-
-- Límite de dimensiones: 800x800px
-- Calidad: automática
-- Formato: automático (WebP cuando sea posible)
-
-**Retorna:**
-
-```typescript
-{
-  url: string; // URL segura de la imagen
-  publicId: string; // ID público para eliminación
-}
-```
-
-#### `uploadMultipleImages(files, folder?)`
-
-Sube múltiples imágenes en paralelo.
-
-#### `deleteImage(publicId)`
-
-Elimina una imagen de Cloudinary.
-
-#### `deleteMultipleImages(publicIds)`
-
-Elimina múltiples imágenes en paralelo.
+---
 
 ## ✅ Validación
 
-El sistema utiliza **Zod** para validación de datos con tipado estático.
+El sistema utiliza **Zod** en `src/validators/` para validar autenticación, mascotas, usuarios y adopciones (`auth.validator.ts`, `pet.validator.ts`, `user.validator.ts`, `adoption.validator.ts`, `shared.validator.ts`).
 
-### Validadores de Autenticación (`src/validators/auth.validator.ts`)
-
-- `registerSchema`: email, password, firstName, lastName, phone, address
-- `loginSchema`: email, password
-- `changePasswordSchema`: currentPassword, newPassword
-
-### Validadores de Mascotas (`src/validators/pet.validator.ts`)
-
-- `createPetSchema`: name, type, birthDate, gender, size, breed, description, isSterilized, isVaccinated
-- `updatePetSchema`: todos los campos opcionales
-- `petIdSchema`: id (formato MongoDB ObjectId)
-- `getPetsSchema`: filtros, paginación y ordenamiento via query params
-
-### Validadores de Usuarios (`src/validators/user.validator.ts`)
-
-- `createUserSchema`: firstName, lastName, email, password, phone, address, role, isActive
-- `updateUserSchema`: todos los campos excepto password, todos opcionales
-- `updatePasswordSchema`: currentPassword, newPassword
-- `userIdSchema`: id (formato MongoDB ObjectId)
-- `getUsersSchema`: filtros (role, isActive, search), paginación y ordenamiento via query params
-
-### Validadores de Adopciones (`src/validators/adoption.validator.ts`)
-
-- `createAdoptionRequestSchema`: message (opcional)
-- `reviewAdoptionRequestSchema`: adminNotes (opcional)
-- `adoptionStatusQuerySchema`: status, paginación
+---
 
 ## ⚠️ Manejo de Errores
 
-### Tipos de Errores
-
-1. **Errores de Validación (400)** - Datos de entrada inválidos
-2. **Errores de Autenticación (401)** - Token no proporcionado, inválido o expirado
-3. **Errores de Autorización (403)** - Permisos insuficientes o cuenta desactivada
-4. **Errores de Recursos (404)** - Usuario, mascota o imagen no encontrada
-5. **Errores de Conflicto (409)** - Email ya registrado o duplicado
-6. **Errores del Servidor (500)** - Error interno no manejado
-
-### Formato de Respuesta de Error
+Todas las respuestas de error siguen un formato uniforme:
 
 ```json
 {
@@ -886,59 +535,24 @@ El sistema utiliza **Zod** para validación de datos con tipado estático.
 }
 ```
 
+---
+
 ## 📖 Documentación API
 
-### Swagger UI
+La documentación interactiva de Swagger UI está disponible en:
 
-La documentación interactiva está disponible en:
+- **Desarrollo**: `http://localhost:3000/api/v1/docs`
+- **Producción**: `https://rescue-connect-kkfo.onrender.com/api/v1/docs`
 
-- **Desarrollo:** http://localhost:3000/api/v1/docs
-- **Producción:** https://rescue-connect-kkfo.onrender.com/api/v1/docs
-
-### Uso de Swagger
-
-1. Acceder a `/api/v1/docs`
-2. Para endpoints protegidos:
-   - Click en "Authorize"
-   - Ingresar: `Bearer <tu-token>`
-   - Click en "Authorize"
-3. Seleccionar endpoint y probar
-
-## 🔐 Seguridad
-
-### Medidas Implementadas
-
-1. **Contraseñas:** Hash con bcrypt, nunca se devuelven en responses
-2. **JWT:** Secret y expiración configurables, verificación en cada request protegido
-3. **Validación:** Validación estricta de entrada con Zod, sanitización de datos
-4. **MongoDB:** Validación a nivel de esquema, índices únicos, Mongoose para prevenir inyección NoSQL
-5. **Archivos:** Validación de tipo MIME, límite de tamaño y cantidad
+---
 
 ## 🚀 Despliegue
 
-### Producción
+La aplicación está desplegada en **Render**: `https://rescue-connect-kkfo.onrender.com`
 
-La aplicación está desplegada en **Render**: https://rescue-connect-kkfo.onrender.com
-
-### Variables de Entorno en Producción
-
-Configurar en el panel de Render: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `PORT`
-
-### Build & Start
+Variables de entorno requeridas en producción: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `PORT`, `NODE_ENV`, `EMAIL_USER`, `EMAIL_PASS`, `FRONTEND_URL`.
 
 ```bash
-pnpm install && pnpm build   # Build
-pnpm start                   # Start
+pnpm install && pnpm build
+pnpm start
 ```
-
-## 📝 Notas Adicionales
-
-### Características Pendientes
-
-- [ ] Implementación de tests unitarios e integración
-- [ ] Sistema de refresh tokens
-- [ ] Sistema de notificaciones
-
-### Mejoras Futuras
-
-- Notificaciones por email
