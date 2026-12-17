@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { HeartPulse, Scale, Syringe } from 'lucide-angular';
 
-import { InfoCardsSection, InfoCard, InfoCardsSectionConfig } from '../../../../shared';
+import { InfoCardsSection, InfoCard, InfoCardsSectionConfig } from '@shared';
 
 @Component({
   selector: 'app-castration-problem',
