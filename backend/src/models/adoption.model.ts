@@ -242,6 +242,8 @@ class AdoptionModel {
       }
     );
 
+    const applicantUserId = request.userId.toString();
+
     const populated = await request.populate([
       { path: "petId", select: "name type breed images" },
       { path: "userId", select: "name email" },
@@ -252,7 +254,7 @@ class AdoptionModel {
 
     notificationService
       .notify({
-        userId: request.userId.toString(),
+        userId: applicantUserId,
         type: "adoption_approved",
         petName,
         requestId: requestId.toString(),
@@ -298,6 +300,8 @@ class AdoptionModel {
     }
     await request.save();
 
+    const applicantUserId = request.userId.toString();
+
     const populated = await request.populate([
       { path: "petId", select: "name type breed images" },
       { path: "userId", select: "name email" },
@@ -306,7 +310,7 @@ class AdoptionModel {
 
     notificationService
       .notify({
-        userId: request.userId.toString(),
+        userId: applicantUserId,
         type: "adoption_rejected",
         petName: (populated.petId as any)?.name ?? "la mascota",
         requestId: requestId.toString(),
@@ -338,6 +342,8 @@ class AdoptionModel {
     request.status = "cancelled";
     await request.save();
 
+    const applicantUserId = request.userId.toString();
+
     const populated = await request.populate([
       { path: "petId", select: "name type breed images" },
       { path: "userId", select: "name email" },
@@ -345,7 +351,7 @@ class AdoptionModel {
 
     notificationService
       .notify({
-        userId: request.userId.toString(),
+        userId: applicantUserId,
         type: "adoption_cancelled",
         petName: (populated.petId as any)?.name ?? "la mascota",
         requestId: requestId.toString(),
