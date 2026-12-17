@@ -3,16 +3,14 @@
 **Plataforma web para la adopción responsable de mascotas**
 
 <div align="center">
-  
-![Status](https://img.shields.io/badge/Status-En%20Desarrollo-yellow)
+
+![Status](https://img.shields.io/badge/Status-Activo-green)
 ![Backend](https://img.shields.io/badge/Backend-Completo-green)
-![Frontend](https://img.shields.io/badge/Frontend-En%20Construcción-orange)
+![Frontend](https://img.shields.io/badge/Frontend-Completo-green)
 
 </div>
 
-> ⚠️ **Proyecto en Desarrollo Activo**: El backend está funcional y desplegado. El frontend está actualmente en construcción y se están implementando nuevas funcionalidades
-
-Rescue Connect es una aplicación full-stack que conecta a mascotas en busca de hogar con personas dispuestas a adoptarlas. El proyecto facilita el proceso de adopción mediante un sistema de solicitudes, gestión de perfiles de mascotas y autenticación segura de usuarios.
+Rescue Connect es una aplicación full-stack que conecta a mascotas en busca de hogar con personas dispuestas a adoptarlas. El proyecto facilita todo el proceso de adopción mediante catálogo con filtros avanzados, sistema de solicitudes, notificaciones en tiempo real y por correo electrónico, panel de usuario, dashboard administrativo y autenticación segura de usuarios.
 
 ---
 
@@ -24,65 +22,78 @@ Rescue Connect es una aplicación full-stack que conecta a mascotas en busca de 
 - [Estado del Proyecto](#-estado-del-proyecto)
 - [Inicio Rápido](#-inicio-rápido)
 - [Documentación](#-documentación)
-- [Contribuir](#-contribuir)
-- [Licencia](#-licencia)
+- [Deploys](#-deploys)
+- [Autor](#-autor)
 
 ---
 
 ## ✨ Características Principales
 
 ### 🔐 Autenticación y Autorización
-- Registro e inicio de sesión de usuarios
-- Autenticación basada en JWT
+
+- Registro e inicio de sesión con JWT
 - Control de acceso por roles (usuario/administrador)
-- Gestión de perfil de usuario
+- Recuperación y restablecimiento de contraseña por email
+- Gestión de perfil, cambio de contraseña y eliminación de cuenta
 
 ### 🐕 Gestión de Mascotas
-- Catálogo de mascotas disponibles para adopción
-- Información detallada de cada mascota (nombre, edad, raza, descripción)
-- Galería de imágenes múltiples por mascota
-- Filtrado de mascotas por estado de adopción
+
+- Catálogo público de mascotas con filtros, búsqueda y paginación
+- Información detallada de cada mascota (especie, edad, tamaño, género, raza, vacunación, esterilización)
+- Galería de imágenes múltiples por mascota y favoritos de usuario
+- CRUD completo de mascotas para administradores
 
 ### 📝 Sistema de Adopción
-- Solicitudes de adopción por parte de usuarios autenticados
+
+- Creación de solicitudes de adopción por usuarios autenticados
 - Estados de solicitud: pendiente, aprobada, rechazada, cancelada
-- Panel administrativo para gestionar solicitudes
-- Notas administrativas en el proceso de revisión
+- Panel administrativo para aprobar/rechazar solicitudes con notas administrativas
+- Al aprobar una solicitud, la mascota se marca como adoptada y las demás solicitudes pendientes se rechazan automáticamente
+- Estadísticas mensuales y métricas en dashboard administrativo
+
+### 🔔 Notificaciones en Tiempo Real y por Email
+
+- Notificaciones instantáneas en la app con **Socket.IO** (campana interactiva en Navbar y panel Admin + toasts)
+- Eventos en tiempo real para admins y solicitantes
+- Correos HTML transaccionales con **Nodemailer** + **MJML**
+- Preferencia configurable por usuario para activar o desactivar notificaciones por email desde **Mi Perfil**
 
 ### 📸 Gestión de Imágenes
+
 - Subida múltiple de imágenes (hasta 5 por mascota)
-- Almacenamiento en la nube con Cloudinary
-- Optimización automática de imágenes
+- Almacenamiento y optimización automática en **Cloudinary**
 
 ### 🎨 Interfaz de Usuario Moderna
-- Diseño responsivo y atractivo
-- Componentes reutilizables con PrimeNG
-- Experiencia de usuario fluida
-- Páginas de landing, autenticación y catálogo de mascotas
+
+- Diseño responsivo con modo claro/oscuro
+- Componentes reutilizables con PrimeNG y Tailwind CSS
+- Páginas informativas (cómo adoptar, requisitos, refugios, contacto, reportes, legales)
 
 ---
 
 ## 🛠 Stack Tecnológico
 
 ### Backend
+
 - **Runtime**: Node.js
-- **Framework**: Express 5.x
+- **Framework**: Express
 - **Lenguaje**: TypeScript
 - **Base de Datos**: MongoDB con Mongoose
-- **Autenticación**: JWT (jsonwebtoken)
-- **Seguridad**: bcryptjs para hash de contraseñas
+- **Tiempo Real**: Socket.IO 4.x (con autenticación JWT en handshake)
+- **Email**: Nodemailer + MJML
+- **Autenticación y Seguridad**: JWT (`jsonwebtoken`) + `bcryptjs`
 - **Validación**: Zod
-- **Almacenamiento**: Cloudinary
+- **Almacenamiento**: Cloudinary + Multer
 - **Documentación**: Swagger UI
 
 ### Frontend
+
 - **Framework**: Angular 21
 - **Lenguaje**: TypeScript
-- **UI Components**: PrimeNG
+- **Tiempo Real**: `socket.io-client`
+- **UI Components**: PrimeNG + Chart.js
 - **Estilos**: Tailwind CSS
-- **Iconos**: Lucide Angular
-- **HTTP Client**: Angular HttpClient
-- **Routing**: Angular Router
+- **Iconos**: Lucide Angular + PrimeIcons
 
 ---
 
@@ -90,27 +101,32 @@ Rescue Connect es una aplicación full-stack que conecta a mascotas en busca de 
 
 Este es un **monorepo** que contiene tanto el backend como el frontend:
 
-```
+```text
 rescue-connect/
-├── backend/              # API REST con Node.js + Express + TypeScript
+├── backend/              # API REST + WebSockets con Node.js, Express y TypeScript
 │   ├── src/
-│   │   ├── controllers/  # Lógica de control
-│   │   ├── models/       # Modelos de negocio
-│   │   ├── routes/       # Definición de rutas
-│   │   ├── schemas/      # Esquemas de Mongoose
-│   │   ├── services/     # Servicios externos
-│   │   ├── middlewares/  # Middlewares
+│   │   ├── config/       # MongoDB, Cloudinary, variables de entorno
+│   │   ├── controllers/  # Controladores (auth, users, pets, adoptions, admin, notifications)
+│   │   ├── docs/         # Configuración y rutas de Swagger / OpenAPI
+│   │   ├── middlewares/  # Auth, roles, validación Zod, uploads, errores
+│   │   ├── models/       # Lógica de negocio y acceso a datos
+│   │   ├── routes/       # Definición de rutas Express (/api/v1/*)
+│   │   ├── schemas/      # Esquemas Mongoose
+│   │   ├── services/     # Socket.IO, notificaciones, email, Cloudinary
+│   │   ├── templates/    # Plantillas MJML para correos
+│   │   ├── types/        # Tipos TypeScript
+│   │   ├── utils/        # Utilidades JWT y renderizado de plantillas
 │   │   └── validators/   # Validadores Zod
-│   └── README.md         # Documentación del backend
+│   └── README.md         # Documentación detallada del backend
 │
-├── frontend/             # Aplicación Angular
+├── frontend/             # Aplicación web Angular 21
 │   ├── src/
 │   │   └── app/
-│   │       ├── core/     # Servicios, guards, interceptors
-│   │       ├── features/ # Módulos de funcionalidades
-│   │       ├── layouts/  # Layouts de la aplicación
-│   │       └── shared/   # Componentes compartidos
-│   └── README.md         # Documentación del frontend
+│   │       ├── core/     # Servicios, guards, interceptors, modelos y enums
+│   │       ├── features/ # Home, pets, adoptions, profile, admin, auth, páginas informativas
+│   │       ├── layouts/  # Main, Auth, Profile, Dashboard y Empty layouts
+│   │       └── shared/   # Componentes reutilizables (Navbar, Sidebar, NotificationBell, etc.)
+│   └── README.md         # Documentación detallada del frontend
 │
 └── README.md             # Este archivo
 ```
@@ -120,24 +136,20 @@ rescue-connect/
 ## 🚧 Estado del Proyecto
 
 ### Backend ✅
-- **Estado**: Funcional y desplegado
-- **API REST**: Completamente operativa
-- **Documentación**: Swagger disponible
-- **Próximas mejoras**: Detalles menores y optimizaciones
 
-### Frontend 🔨
-- **Estado**: En desarrollo activo
-- **Completado**: 
-  - ✅ Página de inicio (Landing)
-  - ✅ Sistema de autenticación (Login/Registro)
-  - ✅ Listado de mascotas
-  - ✅ Vista detallada de mascotas
-  - ✅ Layouts y guards
-- **En progreso**:
-  - 🔄 Panel de usuario
-  - 🔄 Sistema de solicitudes de adopción
-  - 🔄 Panel administrativo
-  - 🔄 Gestión de perfil
+- **Estado**: Funcional y desplegado en Render
+- **API REST y WebSockets**: Operativos (incluyendo autenticación JWT en Socket.IO y envío de emails con MJML)
+- **Documentación**: Swagger disponible en `/api/v1/docs`
+
+### Frontend ✅
+
+- **Estado**: Funcional y desplegado en Vercel
+- **Funcionalidades implementadas**:
+  - ✅ Landing, catálogo de mascotas con filtros, favoritos y vistas informativas
+  - ✅ Autenticación completa y recuperación de contraseña
+  - ✅ Panel de usuario (Mi Perfil, Mis Solicitudes, Mis Adopciones, Mis Favoritos, Seguridad)
+  - ✅ Panel administrativo (Dashboard, gestión de mascotas, usuarios y adopciones)
+  - ✅ Notificaciones en tiempo real con Socket.IO (campana en Navbar y Dashboard + preferencia de email)
 
 ---
 
@@ -145,9 +157,9 @@ rescue-connect/
 
 ### Requisitos Previos
 
-- **Node.js** >= 16.x
+- **Node.js** >= 18.x
 - **MongoDB** >= 5.x (local o MongoDB Atlas)
-- **pnpm** >= 8.x (recomendado) o npm
+- **pnpm** >= 10.x (recomendado) o npm
 
 ### 1. Clonar el Repositorio
 
@@ -167,7 +179,7 @@ pnpm install
 # Copiar archivo de variables de entorno
 cp .env.example .env
 
-# Editar .env con tus credenciales (MongoDB, JWT, Cloudinary)
+# Editar .env con tus credenciales (MongoDB, JWT, Cloudinary, Email, FRONTEND_URL)
 
 # Iniciar servidor de desarrollo
 pnpm dev
@@ -175,7 +187,7 @@ pnpm dev
 
 El backend estará disponible en `http://localhost:3000`
 
-**Documentación Swagger**: `http://localhost:3000/api-docs`
+**Documentación Swagger**: `http://localhost:3000/api/v1/docs`
 
 ### 3. Configurar y Ejecutar el Frontend
 
@@ -184,6 +196,8 @@ cd frontend
 
 # Instalar dependencias
 pnpm install
+
+# Configurar src/environments/environment.ts (apuntando a http://localhost:3000 en desarrollo)
 
 # Iniciar servidor de desarrollo
 pnpm start
@@ -197,10 +211,12 @@ El frontend estará disponible en `http://localhost:4200`
 
 Para información detallada sobre cada parte del proyecto:
 
-- **[📖 Documentación del Backend](./backend/README.md)**: API endpoints, modelos de datos, arquitectura, configuración y más
-- **[📖 Documentación del Frontend](./frontend/README.md)**: Estructura del proyecto, componentes, servicios, guards y configuración
+- **[📖 Documentación del Backend](./backend/README.md)**: API endpoints, Socket.IO, notificaciones, modelos de datos, arquitectura, variables de entorno y más
+- **[📖 Documentación del Frontend](./frontend/README.md)**: Estructura del proyecto, componentes, servicios (incluyendo `NotificationService`), guards, layouts y configuración
 
-### Deploys
+---
+
+## 🌐 Deploys
 
 - **Backend**: [https://rescue-connect-kkfo.onrender.com](https://rescue-connect-kkfo.onrender.com)
 - **Frontend**: [https://rescue-connect-rs.vercel.app](https://rescue-connect-rs.vercel.app)
