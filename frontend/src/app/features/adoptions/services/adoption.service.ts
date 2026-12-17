@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
-import { ApiService } from '../../../core/services';
+import { ApiService } from '@core/services';
 import {
   ApiResponse,
   PaginatedApiResponse,
@@ -11,7 +11,7 @@ import {
   CreateAdoptionRequestData,
   ReviewAdoptionRequestData,
   MyAdoptionRequestsResponse,
-} from '../../../core/models';
+} from '@core/models';
 
 @Injectable({
   providedIn: 'root',
