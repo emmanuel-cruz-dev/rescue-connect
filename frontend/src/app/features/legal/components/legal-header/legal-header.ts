@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-import { PRIMENG_IMPORTS } from '../../../../shared';
+import { PRIMENG_IMPORTS } from '@shared';
 
 @Component({
   selector: 'app-legal-header',
