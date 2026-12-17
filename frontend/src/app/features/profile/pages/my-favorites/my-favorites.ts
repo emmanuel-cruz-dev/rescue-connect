@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
-import { FavoritesService } from '../../../../core/services';
+import { FavoritesService } from '@core/services';
 import { PetCard } from '../../../pets/components/pet-card/pet-card';
-import { PRIMENG_IMPORTS } from '../../../../shared';
+import { PRIMENG_IMPORTS } from '@shared';
 
 @Component({
   selector: 'app-my-favorites',

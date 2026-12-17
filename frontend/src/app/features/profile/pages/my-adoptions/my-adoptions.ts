@@ -1,10 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
-import { AuthService } from '../../../../core/services';
+import { AuthService } from '@core/services';
 import { PetCard } from '../../../pets/components/pet-card/pet-card';
-import { PetCardSkeleton, PRIMENG_IMPORTS } from '../../../../shared';
-import { IPet } from '../../../../core/models';
+import { PetCardSkeleton, PRIMENG_IMPORTS } from '@shared';
+import { IPet } from '@core/models';
 
 @Component({
   selector: 'app-my-adoptions',

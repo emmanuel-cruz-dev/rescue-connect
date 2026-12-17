@@ -4,8 +4,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { AdoptionService } from '../../../adoptions/services/adoption.service';
 import { RequestCard } from '../../../profile/components/request-card';
-import { PRIMENG_IMPORTS } from '../../../../shared';
-import { IAdoptionRequest, AdoptionStatus } from '../../../../core/models';
+import { PRIMENG_IMPORTS } from '@shared';
+import { IAdoptionRequest, AdoptionStatus } from '@core/models';
 
 @Component({
   selector: 'app-my-requests',

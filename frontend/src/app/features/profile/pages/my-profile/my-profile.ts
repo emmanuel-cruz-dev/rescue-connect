@@ -2,9 +2,9 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
-import { AuthService } from '../../../../core/services';
+import { AuthService } from '@core/services';
 import { PRIMENG_IMPORTS } from '@shared';
-import { UpdateProfileData } from '../../../../core/models';
+import { UpdateProfileData } from '@core/models';
 
 @Component({
   selector: 'app-my-profile',
