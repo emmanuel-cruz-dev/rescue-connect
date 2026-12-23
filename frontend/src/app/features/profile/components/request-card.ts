@@ -2,7 +2,8 @@ import { Component, Input, Output, EventEmitter, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { PRIMENG_IMPORTS } from '@shared';
-import { IAdoptionRequest, StatusSeverity } from '@core/models';
+import { StatusSeverity } from '@core/models';
+import { IAdoptionRequest } from '../../adoptions';
 
 @Component({
   selector: 'app-request-card',
