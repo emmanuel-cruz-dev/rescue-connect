@@ -1,7 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
 
 import { AuthService } from './auth.service';
-import { IPet } from '../models';
+import { IPet } from 'src/app/features/pets/models';
 
 @Injectable({
   providedIn: 'root',

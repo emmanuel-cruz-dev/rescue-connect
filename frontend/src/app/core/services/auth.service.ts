@@ -13,8 +13,8 @@ import {
   UpdateProfileData,
   ChangePasswordData,
   UpdateProfileResponse,
-  IPet,
 } from '../models';
+import { IPet } from 'src/app/features/pets/models';
 
 @Injectable({
   providedIn: 'root',
