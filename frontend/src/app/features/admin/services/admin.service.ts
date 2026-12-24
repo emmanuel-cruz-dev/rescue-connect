@@ -8,9 +8,9 @@ import {
   UserFilters,
   UserPagination,
   ApiResponse,
-  AdoptionStatsMonthly,
   DashboardStats,
 } from '@core/models';
+import { AdoptionStatsMonthly } from '../../adoptions';
 
 @Injectable({
   providedIn: 'root',
