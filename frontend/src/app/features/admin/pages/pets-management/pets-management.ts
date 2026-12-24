@@ -8,7 +8,8 @@ import { LucideAngularModule, FishIcon, BoneIcon } from 'lucide-angular';
 
 import { PetService } from '../../../pets/services/pet.service';
 import { PetAgePipe, PetTypeLabelPipe, PRIMENG_IMPORTS } from '@shared';
-import { IPet, PetFilters, StatusSeverity } from '@core/models';
+import { StatusSeverity } from '@core/models';
+import { IPet, IPetFilters } from '../../../pets/models';
 
 @Component({
   selector: 'app-pets-management',
@@ -50,7 +51,7 @@ export class PetsManagement implements OnInit, OnDestroy {
     { label: 'Adoptadas', value: true },
   ];
 
-  filters: PetFilters = {
+  filters: IPetFilters = {
     page: 1,
     limit: 10,
     sortBy: 'createdAt',
