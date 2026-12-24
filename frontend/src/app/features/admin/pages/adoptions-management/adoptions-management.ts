@@ -6,12 +6,8 @@ import { Table, TableLazyLoadEvent } from 'primeng/table';
 
 import { AdoptionService } from '../../../adoptions/services/adoption.service';
 import { AdoptionStatusLabelPipe, DefaultValuePipe, PRIMENG_IMPORTS } from '@shared';
-import {
-  IAdoptionRequest,
-  AdoptionRequestFilters,
-  AdoptionStatus,
-  StatusSeverity,
-} from '@core/models';
+import { StatusSeverity } from '@core/models';
+import { AdoptionRequestFilters, AdoptionStatus, IAdoptionRequest } from '../../../adoptions';
 
 @Component({
   selector: 'app-adoptions-management',
