@@ -2,15 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
 import { ApiService } from '@core/services';
-import {
-  ApiResponse,
-  PaginatedApiResponse,
-  IPet,
-  CreatePetData,
-  UpdatePetData,
-  PetFilters,
-  PetPagination,
-} from '@core/models';
+import { ApiResponse, PaginatedApiResponse } from '@core/models';
+import { CreatePetData, IPet, IPetFilters, PetPagination, UpdatePetData } from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +16,7 @@ export class PetService {
   public selectedPet = signal<IPet | null>(null);
   public loading = signal<boolean>(false);
 
-  getAllPets(filters?: PetFilters): Observable<PaginatedApiResponse<IPet[]>> {
+  getAllPets(filters?: IPetFilters): Observable<PaginatedApiResponse<IPet[]>> {
     this.loading.set(true);
 
     const queryParams: any = {};
