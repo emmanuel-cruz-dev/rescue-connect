@@ -50,7 +50,7 @@ export interface UpdatePetData {
   isVaccinated?: boolean;
 }
 
-export interface PetFilters {
+export interface IPetFilters {
   page?: number;
   limit?: number;
   adopted?: boolean;
