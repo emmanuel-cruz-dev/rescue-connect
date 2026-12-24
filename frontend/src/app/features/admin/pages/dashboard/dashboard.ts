@@ -7,7 +7,8 @@ import { AuthService } from '@core/services';
 import { AdminService } from '../../services/admin.service';
 import { AdoptionService } from '../../../adoptions/services/adoption.service';
 import { PRIMENG_IMPORTS } from '@shared';
-import { AdoptionStatus, StatusSeverity } from '@core/models';
+import { StatusSeverity } from '@core/models';
+import { AdoptionStatus } from '../../../adoptions';
 
 @Component({
   selector: 'app-dashboard',
