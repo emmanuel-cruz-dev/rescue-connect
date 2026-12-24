@@ -2,16 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
 import { ApiService } from '@core/services';
+import { ApiResponse, PaginatedApiResponse } from '@core/models';
 import {
-  ApiResponse,
-  PaginatedApiResponse,
-  IAdoptionRequest,
   AdoptionRequestFilters,
   AdoptionRequestPagination,
   CreateAdoptionRequestData,
-  ReviewAdoptionRequestData,
+  IAdoptionRequest,
   MyAdoptionRequestsResponse,
-} from '@core/models';
+  ReviewAdoptionRequestData,
+} from '../models';
 
 @Injectable({
   providedIn: 'root',
