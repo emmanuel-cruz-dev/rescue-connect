@@ -19,8 +19,8 @@ import {
   ClickStopPropagationDirective,
   PRIMENG_IMPORTS,
 } from '@shared';
-import { IPet } from '@core/models';
-import { PetType } from '@core/enums';
+import { IPet } from '../../models';
+import { PetType } from 'src/app/features/pets/enums';
 
 @Component({
   selector: 'app-pet-card',
