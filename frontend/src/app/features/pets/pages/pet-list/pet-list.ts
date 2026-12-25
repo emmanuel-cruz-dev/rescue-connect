@@ -8,7 +8,7 @@ import { PetService } from '../../services/pet.service';
 import { PetCard } from '../../components/pet-card/pet-card';
 import { PetFilters } from '../../components/pet-filters/pet-filters';
 import { PetCardSkeleton, PRIMENG_IMPORTS } from '@shared';
-import { PetFilters as PetFiltersModel } from '@core/models';
+import { IPetFilters as PetFiltersModel } from '../../models';
 
 @Component({
   selector: 'app-pet-list',
