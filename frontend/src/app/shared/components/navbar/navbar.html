@@ -1,8 +1,11 @@
 <div
   class="fixed top-0 left-0 right-0 z-50 shadow-lg bg-white/70! backdrop-blur-md! dark:bg-slate-900/60! dark:backdrop-blur-md border-0! border-b! border-white/20! dark:border-white/10!"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
-    <p-menubar [model]="items" class="min-h-16 rounded-none border-0 bg-transparent">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <p-menubar
+      [model]="items"
+      class="min-h-16 rounded-none border-0 bg-transparent px-0! [&_.p-menubar]:px-0! [&_.p-menubar-root-list]:gap-1"
+    >
       <ng-template #start>
         <a routerLink="/" class="flex items-center gap-2">
           <figure class="flex items-center justify-center w-9 h-9">
@@ -85,8 +88,8 @@
               class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-md shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-slate-100 dark:border-slate-700/50 py-1.5 origin-top-right z-50 overflow-hidden animate-fadein animate-duration-150"
             >
               <ul class="list-none p-0 m-0">
-                @for (item of userMenuItems(); track item.label) { @if (item.visible !== false) { @if
-                (item.separator) {
+                @for (item of userMenuItems(); track item.label) { @if (item.visible !== false) {
+                @if (item.separator) {
                 <li class="h-px bg-slate-200 dark:bg-slate-700/50 my-1 mx-2"></li>
                 } @else {
                 <li>
