@@ -2,11 +2,11 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toast } from 'primeng/toast';
 
-import { ScrollToTop } from './shared';
+import { LayoutGuide, ScrollToTop } from './shared';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Toast, ScrollToTop],
+  imports: [RouterOutlet, Toast, ScrollToTop, LayoutGuide],
   templateUrl: './app.html',
 })
 export class App {}
