@@ -2,6 +2,7 @@ export * from './adoption-dialog/adoption-dialog';
 export * from './cta-banner/cta-banner';
 export * from './footer/footer';
 export * from './info-cards-section/info-cards-section';
+export * from './layout-guide/layout-guide';
 export * from './navbar/navbar';
 export * from './notification-bell/notification-bell';
 export * from './pet-card-skeleton/pet-card-skeleton';
